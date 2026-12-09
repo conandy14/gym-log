@@ -121,7 +121,7 @@ const merge=o=>{const M={pa:'push',pb:'push',la:'pull',lb:'pull',ga:'legs',gb:'l
     return{id,n:id[0].toUpperCase()+id.slice(1),c:id,ex:h.sort((x,y)=>p(x)-p(y))}});return o};
 // Version 2: each day is a list of rows, and a row can hold several exercises you swipe between.
 const GROUPS=[['bench','incl','decl'],['row','dbr'],['rfly','dbrf'],['curl','altar']],EXTRA={decl:'bench',dbrf:'rfly'};
-const upgrade=o=>{o=merge(o);if(!o||o.v!==1)return o;
+const toV2=o=>{o=merge(o);if(!o||o.v!==1)return o;
   const X=o.ex;
   if(X.spm){if(X.spm.n==='Shoulder press machine / Arnold press')X.spm.n='Shoulder press machine';X.arn??={...X.spm,n:'Arnold press',w:null}}
   delete X.shrug;
@@ -132,6 +132,13 @@ const upgrade=o=>{o=merge(o);if(!o||o.v!==1)return o;
     d.ex=rows}
   for(const d of Object.values(o.live)){delete d.shrug;for(const L of Object.values(d))L.sets=(L.sets||[]).map(x=>x||null)}
   o.v=2;return o};
+// Version 3: Arnold press joins the DB shoulder press row, overhead extension becomes Skull Crushers, leg press goes last.
+const upgrade=o=>{o=toV2(o);if(!o||o.v!==2)return o;const X=o.ex;
+  if(X.ohe&&/overhead/i.test(X.ohe.n))X.ohe.n='Skull Crushers';
+  for(const d of o.days){const row=i=>d.ex.find(r=>r.ids.includes(i)),a=row('dbsp'),p=row('press');
+    if(a&&X.arn&&!a.ids.includes('arn')){const b=row('arn');if(b){const shown=b.ids[b.i];b.ids=b.ids.filter(i=>i!=='arn');b.i=Math.max(0,b.ids.indexOf(shown));if(!b.ids.length)d.ex=d.ex.filter(r=>r!==b)}a.ids.splice(a.ids.indexOf('dbsp')+1,0,'arn');a.i=a.ids.indexOf('dbsp')}
+    if(p)d.ex=[...d.ex.filter(r=>r!==p),p]}
+  o.v=3;return o};
 const seed=()=>{
   const ex={},E=(id,n,s,lo,hi,step,u='lb',w=null,timed=false)=>{ex[id]={n,s,lo,hi,step,u,w,timed}};
   E('bench','Bench press',4,6,10,2.5,'kg',35);E('dbsp','DB shoulder press',3,8,12,5,'lb',40);E('fly','Fly machine',3,10,15,5);
@@ -145,7 +152,7 @@ const seed=()=>{
   const D=(id,n,c,l)=>({id,n,c,ex:l.split(' ')});
   return upgrade({v:1,ex,days:[D('push','Push','push',ORDER.push),D('pull','Pull','pull',ORDER.pull),D('legs','Legs','legs',ORDER.legs)],next:0,live:{},log:[],bk:null});
 };
-const valid=o=>!!o&&o.v===2&&o.ex&&Array.isArray(o.days)&&o.days.length>0&&Array.isArray(o.log)&&o.live&&typeof o.live==='object'
+const valid=o=>!!o&&o.v===3&&o.ex&&Array.isArray(o.days)&&o.days.length>0&&Array.isArray(o.log)&&o.live&&typeof o.live==='object'
   &&Object.values(o.ex).every(e=>typeof e.n==='string'&&e.s>0&&e.s<21&&e.hi>=e.lo&&(e.w===null||typeof e.w==='number')&&typeof e.step==='number')
   &&o.days.every(d=>Array.isArray(d.ex)&&d.ex.every(r=>Array.isArray(r.ids)&&r.ids.length&&r.ids.every(i=>o.ex[i])&&r.ids[r.i]))&&o.log.every(l=>typeof l.t==='number'&&Array.isArray(l.ex)&&l.ex.every(x=>Array.isArray(x.sets)));
 

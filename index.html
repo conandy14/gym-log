@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Gym Log</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gym Log">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* Sets are drawn as weight plates; each day takes a competition plate colour. Fonts are on-device so it works offline. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#15171a,#f3f4f5);--mute:light-dark(#5b6067,#a5abb3);--line:light-dark(#dcdfe3,#2e3136);--btn:light-dark(#eceef1,#25282d);--sheet:light-dark(#fff,#1b1d21);--c:#c0152b;--ct:light-dark(#b01026,#ff8291)}
+[data-c=pull]{--c:#0a55b0;--ct:light-dark(#0a4c9e,#82b6ff)}
+[data-c=legs]{--c:#087339;--ct:light-dark(#076632,#63d392)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ct);outline-offset:2px}
+.num,h1,h2{font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+header{position:sticky;top:0;z-index:5;background:var(--c);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 0}
+header>div,main{max-width:640px;margin:auto}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:34px;line-height:1.1;font-weight:700}
+.top span{font-size:15px;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:4px;margin-top:8px}
+.tabs button{min-height:48px;font-size:16px;font-weight:600;line-height:1.15;border-radius:8px 8px 0 0;color:#fff}
+.tabs [aria-pressed=true]{background:var(--bg);color:var(--ct)}
+.tabs button:focus-visible{outline-color:#fff;outline-offset:-3px}
+main{padding:14px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 92px) max(16px,env(safe-area-inset-left,0px))}
+.note{margin:0 0 6px;color:var(--mute);font-size:15px}
+.warn{background:var(--btn);border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:15px}
+.ex{padding:16px 0 18px;border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h2{margin:0;font-size:22px;line-height:1.15;font-weight:700}
+.hd p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.edit{min-height:44px;padding:0 0 0 14px;color:var(--ct);font-size:15px;font-weight:600}
+.step{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;margin:8px 0 14px}
+.pm{height:56px;border-radius:12px;background:var(--btn);font-size:30px;line-height:1;font-weight:500}
+.pm:active{background:var(--c);color:#fff}
+.w{height:56px;font-size:44px;line-height:1;font-weight:700}
+.w small{font-size:20px;font-weight:600;color:var(--mute);margin-left:4px}
+.w.none{font:600 17px -apple-system,system-ui,sans-serif;color:var(--ct)}
+.sets{display:flex;flex-wrap:wrap;gap:10px 14px}
+.set{width:64px;text-align:center}
+.plate{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:2px solid var(--line);color:var(--mute);font-size:24px;font-weight:700}
+.done .plate{background:var(--c);border-color:var(--c);color:#fff;box-shadow:inset 0 0 0 4px var(--c),inset 0 0 0 5.5px #ffffff80}
+.sel .plate{outline:3px solid var(--ct);outline-offset:3px}
+.set small{display:block;margin-top:6px;font-size:13px;color:var(--mute);white-space:nowrap}
+.reps{display:grid;grid-template-columns:52px minmax(0,1fr) 52px auto;align-items:center;gap:6px;margin-top:14px}
+.reps .pm{height:48px;font-size:26px}
+.reps b{text-align:center;font-size:24px}
+.reps b small{font:15px -apple-system,system-ui,sans-serif;color:var(--mute)}
+.txt{min-height:48px;padding:0 8px;color:var(--ct);font-weight:600;font-size:15px}
+.last{margin:12px 0 0;font-size:15px;color:var(--mute)}
+.hit{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-weight:600;color:var(--ct)}
+.big{display:block;width:100%;min-height:54px;border-radius:12px;background:var(--c);color:#fff;font-weight:700;font-size:17px;margin-top:18px}
+.sec{display:block;width:100%;min-height:48px;border-radius:12px;background:var(--btn);font-weight:600;margin-top:10px}
+nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:0 16px env(safe-area-inset-bottom,0px);display:flex;justify-content:center}
+nav button{flex:0 1 320px;min-height:56px;font-weight:600;color:var(--mute)}
+nav [aria-pressed=true]{color:var(--ct);box-shadow:inset 0 3px var(--ct)}
+.log{padding:14px 0;border-bottom:1px solid var(--line)}
+.log h2{font-size:20px}
+.log ul{list-style:none;margin:8px 0 0;padding:0;font-size:15px}
+.log li{display:flex;justify-content:space-between;gap:14px;padding:3px 0}
+.log li span:last-child{text-align:right;color:var(--mute)}
+dialog{width:min(100% - 24px,480px);max-height:86dvh;overflow:auto;border:0;border-radius:18px;padding:20px;background:var(--sheet);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog h2{font-size:26px;margin-bottom:10px}
+dialog p{margin:8px 0}
+label{display:block;font-size:15px;color:var(--mute);margin-top:12px}
+input,select{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;font:17px -apple-system,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid light-dark(#8b9098,#6b7079);border-radius:10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.err{color:light-dark(#b01026,#ff8291);font-weight:600}.err:empty{display:none}
+@media(max-width:350px){.tabs button{font-size:13px}.set,.plate{width:56px}.plate{height:56px}}
+</style></head>
+<body data-c="push">
+<header><div><div class="top"><h1 id="title">Gym Log</h1><span id="count"></span></div><div class="tabs" id="tabs"></div></div></header>
+<main id="main"></main>
+<nav><button data-a="view" data-v="today">Workout</button><button data-a="view" data-v="log">History</button></nav>
+<dialog id="dlg"></dialog>
+<input type="file" id="file" accept=".json,application/json" hidden aria-label="Backup file">
+<script>
+{
+const KEY='gymlog.v1',$=i=>document.getElementById(i),dlg=$('dlg');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rnd=x=>Math.round(x*100)/100,clone=o=>JSON.parse(JSON.stringify(o));
+const num=s=>{s=String(s).trim().replace(',','.');if(!s)return null;const n=Number(s);return isFinite(n)&&n>=0&&n<10000?rnd(n):NaN};
+const date=(t,y)=>new Date(t).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',...(y?{year:'numeric'}:{})});
+const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+const ORDER={push:'bench incl dbsp spm dip fly lat tri ohe revc plank crm',pull:'pdw pdc row dbr lcp face rfly curl altar ham shrug',legs:'squat press rdl glute quad hams back'};
+// Converts data saved by the first version (six A/B days) to three days, keeping weights, history and ticks.
+const merge=o=>{const M={pa:'push',pb:'push',la:'pull',lb:'pull',ga:'legs',gb:'legs'};
+  if(!o||!Array.isArray(o.days)||!Array.isArray(o.log)||!o.live||!o.days.some(d=>M[d.id]))return o;
+  const live={};for(const[k,v]of Object.entries(o.live)){const t=live[M[k]||k]??={};for(const[i,l]of Object.entries(v))if(!t[i]?.sets.some(Boolean))t[i]=l}
+  o.next=(o.next||0)%3;o.live=live;o.log.forEach(l=>l.day=M[l.day]||l.day);
+  o.days=Object.entries(ORDER).map(([id,l])=>{const a=l.split(' '),h=[...new Set(o.days.filter(d=>M[d.id]===id).flatMap(d=>d.ex))],p=x=>a.includes(x)?a.indexOf(x):99;
+    return{id,n:id[0].toUpperCase()+id.slice(1),c:id,ex:h.sort((x,y)=>p(x)-p(y))}});return o};
+const seed=()=>{
+  const ex={},E=(id,n,s,lo,hi,step,u='lb',w=null,timed=false)=>{ex[id]={n,s,lo,hi,step,u,w,timed}};
+  E('bench','Bench press',4,6,10,2.5,'kg',35);E('dbsp','DB shoulder press',3,8,12,5,'lb',40);E('fly','Fly machine',3,10,15,5);
+  E('lat','Lateral raises',3,12,20,2.5);E('tri','Tricep pulls',3,10,15,5);E('revc','Reverse crunches',3,12,15,0,'bw');E('plank','Planks: L+R+C',3,1,1,0,'bw',null,true);
+  E('pdw','Lat pulldown (wide grip)',3,8,12,5);E('row','Seated cable row',3,8,12,5);E('face','Face pulls',3,12,15,5);E('curl','Bicep curls',3,10,12,5);E('ham','Hammer curls',2,10,12,5);E('shrug','Shrugs (optional)',3,10,15,5);
+  E('squat','Squat',4,6,10,10);E('rdl','Romanian deadlift',3,8,10,10);E('quad','Quad extensions',3,10,15,5);E('hams','Hamstring curls',3,10,15,5);
+  E('incl','Incline DB press',4,8,12,5);E('spm','Shoulder press machine / Arnold press',3,8,12,5);E('dip','Dip machine',3,8,12,5);E('ohe','Overhead DB extension / skull crushers',3,10,15,5);E('crm','Crunch machine',3,10,15,5);
+  E('pdc','Lat pulldown (close grip)',3,8,12,5);E('dbr','Single-arm DB row',3,8,12,5);E('rfly','Reverse fly machine',3,12,15,5);E('lcp','Lat cable pulldowns',2,12,15,5);E('altar','Altar curl machine',3,10,12,5);
+  E('press','Leg press',4,10,15,10);E('glute','Glute thrust machine',3,8,12,10);E('back','Back extensions',3,10,15,5);
+  E('decl','Decline bench',3,8,12,5);E('rowm','Row machine',3,8,12,5);E('dbrf','DB reverse fly',3,12,15,5);E('bdip','Bodyweight tricep dips',3,8,15,0,'bw');E('calf','Calf raises',3,10,15,10);
+  const D=(id,n,c,l)=>({id,n,c,ex:l.split(' ')});
+  return{v:1,ex,days:[D('push','Push','push',ORDER.push),D('pull','Pull','pull',ORDER.pull),D('legs','Legs','legs',ORDER.legs)],next:0,live:{},log:[],bk:null};
+};
+const valid=o=>!!o&&o.v===1&&o.ex&&Array.isArray(o.days)&&o.days.length>0&&Array.isArray(o.log)&&o.live&&typeof o.live==='object'
+  &&Object.values(o.ex).every(e=>typeof e.n==='string'&&e.s>0&&e.s<21&&e.hi>=e.lo&&(e.w===null||typeof e.w==='number')&&typeof e.step==='number')
+  &&o.days.every(d=>Array.isArray(d.ex)&&d.ex.every(i=>o.ex[i]))&&o.log.every(l=>typeof l.t==='number'&&Array.isArray(l.ex)&&l.ex.every(x=>Array.isArray(x.sets)));
+
+let S,bad='',frozen=false;
+try{const raw=localStorage.getItem(KEY);S=raw?merge(JSON.parse(raw)):seed();if(!valid(S))throw 0}
+catch{S=seed();frozen=true;bad='Your saved data could not be read, so nothing new is being saved over it. Restore a backup from History.'}
+const save=()=>{if(frozen)return;try{localStorage.setItem(KEY,JSON.stringify(S));bad=''}catch{bad='This phone refused to save your data. Make a backup from History before closing.'}};
+let cur=Math.min(S.next||0,S.days.length-1),view='today',sel=null;
+
+const day=()=>S.days[cur];
+const live=id=>{const d=S.live[day().id]??={};const L=d[id]??={sets:[],keep:false};return L};
+const peek=id=>S.live[day().id]?.[id]||{sets:[],keep:false};
+const done=id=>peek(id).sets.slice(0,S.ex[id].s).filter(Boolean).length;
+const last=id=>{for(let i=S.log.length-1;i>=0;i--){const x=S.log[i].ex.find(x=>x.id===id);if(x)return{t:S.log[i].t,...x}}};
+const wt=(w,u)=>u==='bw'||w==null?'':w+' '+u;
+const target=e=>e.timed?e.s+' rounds':e.s+' × '+(e.lo===e.hi?e.lo:e.lo+'–'+e.hi);
+const guess=(id,i)=>{const e=S.ex[id];if(e.timed)return 1;const p=last(id)?.sets[i],q=peek(id).sets[i-1];if(p&&p.w===e.w)return p.r;if(q&&q.w===e.w)return q.r;return e.lo};
+const hit=id=>{const e=S.ex[id],s=peek(id).sets.slice(0,e.s);return!e.timed&&s.length===e.s&&[...s].every(x=>x&&x.r>=e.hi&&x.w===e.w)};
+const goesUp=id=>{const e=S.ex[id];return hit(id)&&e.u!=='bw'&&e.w!=null&&e.step>0};
+const sum=(x,timed)=>{if(timed)return x.sets.length+(x.sets.length===1?' round':' rounds');const ws=[...new Set(x.sets.map(s=>s.w))];
+  return ws.length===1?(wt(ws[0],x.u)?wt(ws[0],x.u)+' × ':'')+x.sets.map(s=>s.r).join(', ')+(wt(ws[0],x.u)?'':' reps'):x.sets.map(s=>(wt(s.w,x.u)||'–')+' × '+s.r).join(', ')};
+
+const card=id=>{const e=S.ex[id],L=peek(id),l=last(id),si=sel&&sel.id===id?sel.i:-1;
+  return`<section class="ex" data-id="${esc(id)}"><div class="hd"><div><h2>${esc(e.n)}</h2><p>${target(e)}</p></div><button class="edit" data-a="edit" aria-label="Edit ${esc(e.n)}">Edit</button></div>
+  ${e.u==='bw'?'<div style="height:12px"></div>':`<div class="step"><button class="pm" data-a="w" data-d="-1" aria-label="Decrease weight">−</button><button class="w num ${e.w==null?'none':''}" data-a="type" aria-label="Type weight">${e.w==null?'Set weight':`<span class="wv">${e.w}</span><small>${esc(e.u)}</small>`}</button><button class="pm" data-a="w" data-d="1" aria-label="Increase weight">+</button></div>`}
+  <div class="sets">${Array.from({length:e.s},(_,i)=>{const s=L.sets[i];return`<button class="set ${s?'done':''} ${si===i?'sel':''}" data-a="set" data-i="${i}" aria-label="Set ${i+1}${s?', done, '+s.r+' reps':''}"><span class="plate num">${e.timed?(s?'✓':i+1):s?s.r:guess(id,i)}</span><small>${s&&wt(s.w,e.u)?esc(wt(s.w,e.u)):(e.timed?'Round ':'Set ')+(i+1)}</small></button>`}).join('')}</div>
+  ${si>=0&&L.sets[si]&&!e.timed?`<div class="reps"><button class="pm" data-a="r" data-d="-1" aria-label="Fewer reps">−</button><b class="num"><span class="rv">${L.sets[si].r}</span> <small>reps, set ${si+1}</small></b><button class="pm" data-a="r" data-d="1" aria-label="More reps">+</button><button class="txt" data-a="un">Untick</button></div>`:''}
+  ${goesUp(id)?`<div class="hit"><span>${L.keep?'Target hit. Staying at '+wt(e.w,e.u):'Target hit. Next time '+wt(rnd(e.w+e.step),e.u)}</span><button class="txt" data-a="keep">${L.keep?'Increase':'Keep '+e.w}</button></div>`:hit(id)?'<p class="hit">Target hit</p>':''}
+  ${l?`<p class="last">Last, ${date(l.t)}: ${esc(sum(l,e.timed))}</p>`:''}</section>`};
+
+function render(){
+  const d=day(),a=document.activeElement,fk=a?.dataset?.a&&!dlg.open?[a.closest('[data-id]')?.dataset.id,a.dataset.a,a.dataset.d,a.dataset.i]:null;
+  document.body.dataset.c=d.c;
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  $('tabs').hidden=view!=='today';$('tabs').style.display=view==='today'?'':'none';
+  document.querySelector('header').style.paddingBottom=view==='today'?'0':'12px';
+  const warn=bad?`<p class="warn" role="alert">${esc(bad)}</p>`:'';
+  if(view==='log'){
+    $('title').textContent='History';$('count').textContent=S.log.length+(S.log.length===1?' workout':' workouts');
+    $('main').innerHTML=warn+(S.log.length?S.log.map((l,i)=>`<section class="log"><div class="hd"><div><h2>${esc(l.dn)}</h2><p>${date(l.t,1)}</p></div><button class="edit" data-a="del" data-i="${i}">Delete</button></div><ul>${l.ex.map(x=>`<li><span>${esc(x.n)}</span><span>${esc(sum(x,x.timed))}</span></li>`).join('')}</ul></section>`).reverse().slice(0,60).join(''):'<p class="note">Finished workouts appear here.</p>')
+      +(S.log.length>60?`<p class="note">Showing the latest 60. The spreadsheet export has all ${S.log.length}.</p>`:'')
+      +`<h2 style="margin-top:26px">Backup</h2><p class="note">Your data is stored only on this phone. Deleting the app deletes it. ${S.bk?'Last backup: '+date(S.bk,1)+'.':'No backup yet.'}</p>
+      <button class="big" data-a="backup">Save a backup</button><button class="sec" data-a="csv">Export to spreadsheet (CSV)</button><button class="sec" data-a="restore">Restore from a backup</button>`;
+    return}
+  $('title').textContent=d.n;
+  $('tabs').style.setProperty('--n',S.days.length);
+  $('tabs').innerHTML=S.days.map((x,i)=>`<button data-a="day" data-i="${i}" aria-pressed="${i===cur}">${esc(x.n).replace(' ','<br>')}</button>`).join('');
+  const tot=d.ex.reduce((n,i)=>n+S.ex[i].s,0),dn=d.ex.reduce((n,i)=>n+done(i),0);
+  $('count').textContent=`${dn} of ${tot} sets`;
+  const prev=[...S.log].reverse().find(l=>l.day===d.id);
+  const phone=/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone;
+  $('main').innerHTML=warn+(phone?'<p class="warn">Before you enter anything: tap Share, then Add to Home Screen, and use the app from that icon. Data entered here in Safari does not carry over.</p>':'')
+    +`<p class="note">${cur===S.next?'Next up. ':''}${prev?'Last done '+date(prev.t)+'.':'Not logged yet.'}</p>`
+    +d.ex.map(card).join('')
+    +`<button class="sec" data-a="add">Add exercise</button>${dn?`<button class="big" data-a="finish">Finish ${esc(d.n)}</button><button class="sec" data-a="clear">Clear ticks</button>`:''}`;
+  if(fk){const s=fk[0]?[...document.querySelectorAll('.ex')].find(x=>x.dataset.id===fk[0]):document;[...(s?.querySelectorAll('button')||[])].find(b=>b.dataset.a===fk[1]&&b.dataset.d===fk[2]&&b.dataset.i===fk[3])?.focus({preventScroll:true})}
+}
+const go=()=>{save();render()};
+const open=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal()};
+const ask=(t,p,yes,fn)=>{open(`<h2>${esc(t)}</h2><p>${esc(p)}</p><button class="big" id="yes">${esc(yes)}</button><button class="sec" data-a="close">Cancel</button>`);$('yes').onclick=()=>{dlg.close();fn()}};
+
+// one weight or rep step; returns the new value
+const bump=(a,id,dir)=>{const e=S.ex[id];
+  if(a==='w'){const st=e.step||(e.u==='kg'?2.5:5);e.w=e.w==null?(dir>0?st:null):Math.max(0,rnd(e.w+dir*st));return e.w}
+  const s=sel&&live(id).sets[sel.i];if(s)return s.r=Math.max(0,Math.min(200,s.r+dir))};
+
+// tap = one step, hold = repeat. During a hold only the number changes, so the pressed button is never replaced.
+let timer=0,held=false;
+const stop=()=>{if(!timer)return;clearInterval(timer);clearTimeout(timer);timer=0;if(held)go()};
+document.addEventListener('pointerdown',ev=>{held=false;const b=ev.target.closest('.pm');if(!b)return;const a=b.dataset.a,box=b.closest('.ex'),id=box.dataset.id,dir=+b.dataset.d;
+  clearInterval(timer);timer=setTimeout(()=>{held=true;timer=setInterval(()=>{const v=bump(a,id,dir),t=box.querySelector(a==='w'?'.wv':'.rv');if(t&&v!=null)t.textContent=v},110)},450)});
+for(const n of['pointerup','pointercancel'])document.addEventListener(n,stop);
+addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.pm'))e.preventDefault()});
+
+function editSheet(id){const e=S.ex[id],on=S.days.filter(d=>d.ex.includes(id)).map(d=>d.n),h=S.log.filter(l=>l.ex.some(x=>x.id===id)).slice(-10).reverse();
+  open(`<form id="ef"><h2 tabindex="-1" autofocus style="outline:0">Edit exercise</h2>${on.length>1?`<p>On ${esc(on.join(' and '))}. Changes apply to both.</p>`:''}${fields(e)}<p class="err" id="er" role="alert"></p><button class="big">Save</button></form>
+  <div class="two"><button class="sec" data-a="mv" data-d="-1" data-x="${esc(id)}">Move up</button><button class="sec" data-a="mv" data-d="1" data-x="${esc(id)}">Move down</button></div>
+  <button class="sec" data-a="rm" data-x="${esc(id)}">Remove from ${esc(day().n)}</button><button class="sec" data-a="close">Cancel</button>
+  ${h.length?`<h2 style="margin:22px 0 0">Recent</h2><div class="log" style="border:0;padding-top:0"><ul>${h.map(l=>`<li><span>${date(l.t)}</span><span>${esc(sum(l.ex.find(x=>x.id===id),e.timed))}</span></li>`).join('')}</ul></div>`:''}`);
+  $('ef').onsubmit=ev=>{ev.preventDefault();if(readForm(e)){dlg.close();sel=null;go()}}}
+const fields=e=>`<label>Name<input id="fn" value="${esc(e.n)}" maxlength="60" autocomplete="off"></label><div class="two"><label>Sets<input id="fs" inputmode="numeric" value="${e.s}"></label><label>Unit<select id="fu">${[['kg','kg'],['lb','lb'],['bw','Bodyweight']].map(([v,t])=>`<option value="${v}" ${e.u===v?'selected':''}>${t}</option>`).join('')}</select></label><label>Lowest reps<input id="fl" inputmode="numeric" value="${e.lo}"></label><label>Target reps<input id="fh" inputmode="numeric" value="${e.hi}"></label></div><label>Weight change per tap<input id="ft" inputmode="decimal" value="${e.step||(e.u==='kg'?2.5:5)}"></label>`;
+function readForm(e){const n=$('fn').value.trim(),s=num($('fs').value),lo=num($('fl').value),hi=num($('fh').value),st=num($('ft').value),int=Number.isInteger,er=t=>{$('er').textContent=t;return false};
+  if(!n)return er('Enter a name.');if(!int(s)||s<1||s>20)return er('Sets must be a whole number from 1 to 20.');
+  if(!int(lo)||!int(hi)||lo<1||hi<lo)return er('Target reps must be the same as or higher than lowest reps.');if(!(st>0))return er('Weight change must be more than 0.');
+  Object.assign(e,{n,s,lo,hi,step:st,u:$('fu').value});if(e.u==='bw')e.w=null;return true}
+
+function finish(){const d=day(),before=clone(S),up=[],rows=[];
+  for(const id of d.ex){const e=S.ex[id],sets=peek(id).sets.slice(0,e.s).filter(Boolean);if(!sets.length)continue;
+    rows.push({id,n:e.n,u:e.u,timed:e.timed,sets});if(goesUp(id)&&!peek(id).keep)up.push(id)}
+  S.log.push({t:Date.now(),day:d.id,dn:d.n,ex:rows});
+  const txt=up.map(id=>{const e=S.ex[id],o=e.w;e.w=rnd(o+e.step);return`<li><span>${esc(e.n)}</span><span>${o} → ${esc(wt(e.w,e.u))}</span></li>`});
+  delete S.live[d.id];S.next=cur=(cur+1)%S.days.length;sel=null;go();scrollTo(0,0);
+  open(`<h2>${esc(d.n)} saved</h2>${up.length?`<p>Going up next time:</p><div class="log" style="border:0;padding:0"><ul>${txt.join('')}</ul></div>`:'<p>No weight increases this time.</p>'}<button class="big" data-a="close">Done</button><button class="sec" id="undo">Undo</button>`);
+  $('undo').onclick=()=>{S=before;cur=S.days.findIndex(x=>x.id===d.id);dlg.close();go()}}
+
+async function give(name,type,text){const f=new File([text],name,{type});
+  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e.name==='AbortError')return false}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return true}
+const stamp=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+
+const act={
+  view:b=>{view=b.dataset.v;render();scrollTo(0,0)},
+  day:b=>{cur=+b.dataset.i;sel=null;render();scrollTo(0,0)},
+  w:(b,id)=>{bump('w',id,+b.dataset.d);go()},r:(b,id)=>{bump('r',id,+b.dataset.d);go()},
+  set:(b,id)=>{const i=+b.dataset.i,s=live(id).sets,e=S.ex[id];if(s[i]){if(e.timed)s[i]=null;else sel=sel?.id===id&&sel.i===i?null:{id,i}}else{s[i]={w:e.u==='bw'?null:e.w,r:guess(id,i)};sel={id,i}}go()},
+  un:(b,id)=>{live(id).sets[sel.i]=null;sel=null;go()},
+  keep:(b,id)=>{const L=live(id);L.keep=!L.keep;go()},
+  type:(b,id)=>{const e=S.ex[id];open(`<form id="wf"><h2>${esc(e.n)}</h2><label>Weight (${esc(e.u)})<input id="wi" inputmode="decimal" autocomplete="off" value="${e.w??''}"></label><p class="err" id="er" role="alert"></p><button class="big">Save</button><button type="button" class="sec" data-a="close">Cancel</button></form>`);$('wi').focus();$('wi').select();
+    $('wf').onsubmit=v=>{v.preventDefault();const n=num($('wi').value);if(Number.isNaN(n)){$('er').textContent='Enter a number, such as 37.5.';return}e.w=n;dlg.close();go()}},
+  edit:(b,id)=>editSheet(id),close:()=>dlg.close(),
+  mv:b=>{const l=day().ex,i=l.indexOf(b.dataset.x),j=i+ +b.dataset.d;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];go();dlg.close();[...document.querySelectorAll('.ex')][j]?.scrollIntoView({block:'center'})},
+  rm:b=>{const d=day();d.ex=d.ex.filter(x=>x!==b.dataset.x);if(S.live[d.id])delete S.live[d.id][b.dataset.x];sel=null;dlg.close();go()},
+  add:()=>{const o=Object.entries(S.ex).filter(([i])=>!day().ex.includes(i)).sort((a,b)=>a[1].n.localeCompare(b[1].n));
+    open(`<h2>Add to ${esc(day().n)}</h2><label>Pick an exercise<select id="pick">${o.map(([i,e])=>`<option value="${esc(i)}">${esc(e.n)}</option>`).join('')}</select></label><button class="big" id="pa">Add</button><button class="sec" id="nw">Create a new one</button><button class="sec" data-a="close">Cancel</button>`);
+    $('pa').onclick=()=>{const v=$('pick').value;if(v)day().ex.push(v);dlg.close();go()};
+    $('nw').onclick=()=>{const e={n:'',s:3,lo:8,hi:12,step:5,u:'lb',w:null,timed:false};open(`<form id="nf"><h2>New exercise</h2>${fields(e)}<p class="err" id="er" role="alert"></p><button class="big">Add</button><button type="button" class="sec" data-a="close">Cancel</button></form>`);
+      $('nf').onsubmit=v=>{v.preventDefault();if(readForm(e)){const i=uid();S.ex[i]=e;day().ex.push(i);dlg.close();go()}}}},
+  clear:()=>ask('Clear ticks?','This unticks every set in '+day().n+'. Weights stay as they are.','Clear ticks',()=>{delete S.live[day().id];sel=null;go()}),
+  finish:()=>{const m=day().ex.reduce((n,i)=>n+S.ex[i].s-done(i),0);m?ask('Finish now?',m+(m===1?' set is':' sets are')+' not ticked. Only ticked sets are saved.','Finish',finish):finish()},
+  del:b=>{const i=+b.dataset.i,l=S.log[i];ask('Delete workout?',l.dn+', '+date(l.t,1)+'. Current weights do not change.','Delete',()=>{S.log.splice(i,1);go()})},
+  backup:async()=>{const t=Date.now();if(await give('gym-log-'+stamp(t)+'.json','application/json',JSON.stringify(S))){S.bk=t;go()}},
+  csv:()=>{const q=v=>{v=String(v??'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+    give('gym-log-'+stamp(Date.now())+'.csv','text/csv',['Date,Day,Exercise,Set,Weight,Unit,Reps',...S.log.flatMap(l=>l.ex.flatMap(x=>x.sets.map((s,i)=>[stamp(l.t),l.dn,x.n,i+1,s.w,x.u==='bw'?'bodyweight':x.u,x.timed?'':s.r].map(q).join(','))))].join('\n'))},
+  restore:()=>$('file').click()
+};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;if(held&&b.matches('.pm')){held=false;return}act[b.dataset.a]?.(b,b.closest('.ex')?.dataset.id)});
+$('file').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;let o;try{o=merge(JSON.parse(await f.text()))}catch{}
+  if(!valid(o))return open('<h2>Not a backup</h2><p>That file is not a Gym Log backup. Nothing was changed.</p><button class="big" data-a="close">OK</button>');
+  ask('Restore backup?','It holds '+o.log.length+' workouts and replaces everything on this phone.','Restore',()=>{S=o;frozen=false;cur=Math.min(S.next||0,S.days.length-1);sel=null;view='today';go();scrollTo(0,0)})};
+render();
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>

@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gym Log">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,7 +21,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 button{font:inherit;color:inherit;background:none;border:0;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .num,h1,h2,.tabs button{font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
-header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#34373c,#17191b);border-bottom:1px solid #000;box-shadow:0 1px 0 #ffffff14;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 0}
+header{position:sticky;top:0;z-index:5;background-color:#1f2225;border-bottom:1px solid #000;box-shadow:0 1px 0 #ffffff14;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 0}
 header>div,main{max-width:640px;margin:auto}
 .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 h1{margin:0;font-size:36px;line-height:1.1;font-weight:800}
@@ -158,10 +158,30 @@ const toV3=o=>{o=toV2(o);if(!o||o.v!==2)return o;const X=o.ex;
     if(p)d.ex=[...d.ex.filter(r=>r!==p),p]}
   o.v=3;return o};
 // Version 4: four sets everywhere, reps start at the top of the range, and the next weight is chosen by hand.
-const upgrade=o=>{o=toV3(o);if(!o||o.v!==3)return o;
+const toV4=o=>{o=toV3(o);if(!o||o.v!==3)return o;
   for(const e of Object.values(o.ex))e.s=4;
   for(const d of Object.values(o.live))for(const L of Object.values(d)){delete L.keep;L.reps={}}
   o.v=4;return o};
+// Version 5: one lat pulldown, machine high row added, skull crushers removed, leg press off leg day, back extensions paired with Romanian deadlift, standard names.
+const upgrade=o=>{o=toV4(o);if(!o||o.v!==4)return o;const X=o.ex;
+  const fix=(d,f)=>{const seen=new Set();for(const w of d.ex){const now=w.ids[w.i];w.ids=w.ids.map(f).filter(i=>i&&!seen.has(i)&&seen.add(i));w.i=Math.max(0,w.ids.indexOf(f(now)))}d.ex=d.ex.filter(w=>w.ids.length)};
+  const row=(d,i)=>d.ex.find(w=>w.ids.includes(i));
+  const join=(d,base,i)=>{const a=row(d,base);if(!a||a.ids.includes(i))return;const b=row(d,i);if(b){const now=b.ids[b.i];b.ids=b.ids.filter(x=>x!==i);b.i=Math.max(0,b.ids.indexOf(now));if(!b.ids.length)d.ex=d.ex.filter(w=>w!==b)}
+    const now=a.ids[a.i];a.ids.splice(a.ids.indexOf(base)+1,0,i);a.i=a.ids.indexOf(now)};
+  if(X.pdc){if(X.pdw){if(X.pdw.w==null&&X.pdw.u===X.pdc.u)X.pdw.w=X.pdc.w}else X.pdw=X.pdc;delete X.pdc;
+    for(const d of Object.values(o.live))if(d.pdc){if(!d.pdw?.sets.some(Boolean))d.pdw=d.pdc;delete d.pdc}
+    o.log.forEach(l=>l.ex.forEach(x=>{if(x.id==='pdc')x.id='pdw'}))}
+  if(X.pdw)X.pdw.n='Lat pulldown';
+  if(X.plank&&/^planks?\b.*L.*R/i.test(X.plank.n))X.plank.n='Planks';
+  delete X.ohe;for(const d of Object.values(o.live))delete d.ohe;
+  let hr=Object.keys(X).find(i=>/high row/i.test(X[i].n));if(!hr)X[hr='hrow']={n:'Machine high row',s:4,lo:8,hi:12,step:5,u:'lb',w:null,timed:false};
+  for(const d of o.days){fix(d,i=>i==='ohe'?null:i==='pdc'?'pdw':i);
+    if(d.id==='pull'){if(row(d,'pdw'))join(d,'pdw',hr);else if(!row(d,hr))d.ex.unshift({ids:[hr],i:0})}
+    if(d.id==='legs'){fix(d,i=>i==='press'?null:i);if(o.live.legs)delete o.live.legs.press;if(row(d,'back'))join(d,'rdl','back')}}
+  for(const[i,a,b]of[['altar','Altar curl machine','Preacher curl machine'],['tri','Tricep pulls','Tricep pushdowns'],['quad','Quad extensions','Leg extensions'],['glute','Glute thrust machine','Hip thrust machine'],['lcp','Lat cable pulldowns','Straight-arm pulldowns']])if(X[i]?.n===a)X[i].n=b;
+  // one-time fresh start: drop the test workouts logged before 10 Dec 2026, 09:22 Vancouver time, and any half-done sets
+  o.log=o.log.filter(l=>l.t>=1796923320000);o.live={};if(!o.log.length){o.next=0;for(const d of o.days)for(const w of d.ex)w.i=0}
+  o.v=5;return o};
 const seed=()=>{
   const ex={},E=(id,n,s,lo,hi,step,u='lb',w=null,timed=false)=>{ex[id]={n,s,lo,hi,step,u,w,timed}};
   E('bench','Bench press',4,6,10,2.5,'kg',35);E('dbsp','DB shoulder press',3,8,12,5,'lb',40);E('fly','Fly machine',3,10,15,5);
@@ -175,7 +195,7 @@ const seed=()=>{
   const D=(id,n,c,l)=>({id,n,c,ex:l.split(' ')});
   return upgrade({v:1,ex,days:[D('push','Push','push',ORDER.push),D('pull','Pull','pull',ORDER.pull),D('legs','Legs','legs',ORDER.legs)],next:0,live:{},log:[],bk:null});
 };
-const valid=o=>!!o&&o.v===4&&o.ex&&Array.isArray(o.days)&&o.days.length>0&&Array.isArray(o.log)&&o.live&&typeof o.live==='object'
+const valid=o=>!!o&&o.v===5&&o.ex&&Array.isArray(o.days)&&o.days.length>0&&Array.isArray(o.log)&&o.live&&typeof o.live==='object'
   &&Object.values(o.ex).every(e=>typeof e.n==='string'&&e.s>0&&e.s<21&&e.hi>=e.lo&&(e.w===null||typeof e.w==='number')&&typeof e.step==='number')
   &&o.days.every(d=>Array.isArray(d.ex)&&d.ex.every(r=>Array.isArray(r.ids)&&r.ids.length&&r.ids.every(i=>o.ex[i])&&r.ids[r.i]))&&o.log.every(l=>typeof l.t==='number'&&Array.isArray(l.ex)&&l.ex.every(x=>Array.isArray(x.sets)));
 

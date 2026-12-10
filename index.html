@@ -33,13 +33,29 @@ h1{margin:0;font-size:36px;line-height:1.1;font-weight:800}
 main{padding:12px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 96px) max(12px,env(safe-area-inset-left,0px))}
 .note{margin:0 4px 10px;color:var(--mute);font-size:15px}
 .warn{background:var(--gun);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px}
-.slot{background:var(--row);border-radius:16px;box-shadow:inset 0 1px 0 #ffffff1c,0 2px 10px #0008;margin-bottom:12px}
+.top2{display:flex;align-items:center;gap:10px;min-height:68px}
+.top2 h2{flex:1}
+.fold{display:block;width:100%;text-align:left;padding:10px 0;font-weight:700}
+.fold small{display:block;margin-top:2px;font:15px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;color:var(--mute)}
+.chev{flex:none;display:grid;place-items:center;width:40px;height:52px;margin-right:-8px;color:#c9cdd2}
+.chev svg{transition:transform .25s}.open .chev svg{transform:rotate(180deg)}
+.pips{flex:none;display:flex;gap:5px}.pips i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #6b7179}.pips .on{background:#dfe2e5;box-shadow:none}
+.pips b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#17191b;color:#fff;font-size:17px;line-height:1}
+.edit{display:none}.open .edit{display:block}.open .pips{display:none}
+.body{display:grid;grid-template-rows:0fr;visibility:hidden;margin:0 -16px;transition:grid-template-rows .25s ease,visibility .25s}
+.open .body{grid-template-rows:1fr;visibility:visible}
+.in{overflow:hidden;padding:0 16px}.in::after{content:"";display:block;height:16px}
+.slot:not(.open) .complete{background:linear-gradient(160deg,#f1f2f3,#b9bec4 55%,#8f959c);border-radius:16px;color:#111214}
+.slot:not(.open) .complete :is(small,.chev){color:#2b2e33}
+.slot{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 116px);background:var(--row);border-radius:16px;box-shadow:inset 0 1px 0 #ffffff1c,0 2px 10px #0008;margin-bottom:12px}
 .track{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:16px}
 .track::-webkit-scrollbar{display:none}
-.ex{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:16px}
+.ex{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:0 16px}
 .pick{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;border-top:1px solid #ffffff12}
 .pick button{height:44px;font-size:26px;line-height:1;color:var(--mute)}
 .pick button:disabled{opacity:.25}
+.slot:not(.open) .pick{display:block;border:0;padding:8px 0 10px}.slot:not(.open) .pick button{display:none}
+.slot:not(.open) .dots i{width:6px;height:6px}
 .dots{display:flex;justify-content:center;gap:9px}
 .dots i{width:8px;height:8px;border-radius:50%;background:#555a61}
 .dots i.on{background:#f2f3f4}
@@ -70,9 +86,11 @@ h2{margin:0;font-size:24px;line-height:1.15;font-weight:700}
 @keyframes nudge{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .under{display:grid;place-items:center;width:100%;height:40px;font-size:13px;color:var(--mute);white-space:nowrap}
 button.under{font-size:24px;line-height:1;color:#c9cdd2}
-.last{margin:8px 0 0;font-size:15px;color:var(--mute)}
-.hit{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 0;font-weight:700;color:#fff}
-.txt{min-height:44px;padding:0 0 0 8px;color:#c9cdd2;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.was{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;margin:-4px 0 14px;font-size:15px;color:var(--mute)}
+.next{display:grid;grid-template-columns:minmax(0,1fr) 48px 92px 48px;align-items:center;gap:6px;margin-top:8px;padding-top:12px;border-top:1px solid #ffffff12}
+.next .pm{height:48px;font-size:26px}
+.nv{height:48px;font-size:28px;font-weight:700;color:#c9cdd2;white-space:nowrap}.nv small{font-size:15px;color:var(--mute)}
+.set2{color:#fff}
 .big{display:block;width:100%;min-height:54px;border-radius:12px;background:var(--steel);color:#111214;font-weight:700;font-size:17px;margin-top:18px}
 .sec{display:block;width:100%;min-height:48px;border-radius:12px;background:var(--gun);box-shadow:inset 0 1px 0 #ffffff1c;font-weight:600;margin-top:10px}
 nav{position:fixed;inset:auto 0 0;z-index:5;background:linear-gradient(180deg,#2a2d31,#111214);box-shadow:inset 0 1px 0 #ffffff1c,0 -4px 14px #0009;padding:0 12px env(safe-area-inset-bottom,0px);display:flex;justify-content:center;align-items:center}
@@ -93,8 +111,8 @@ label{display:block;font-size:15px;color:var(--mute);margin-top:12px}
 input,select{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;font:17px -apple-system,system-ui,sans-serif;color:var(--ink);background:#0e0f11;border:1px solid #70757d;border-radius:10px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
 .err{color:#ff9a9a;font-weight:600}.err:empty{display:none}
-@media(max-width:350px){.cell,.set{width:58px}.set{height:58px}.sets{gap:8px}#sw{flex-basis:108px}}
-@media(prefers-reduced-motion:reduce){.pop .plate,.nudge .plate{animation:none}}
+@media(max-width:370px){.cell,.set{width:58px}.set{height:58px}.sets{gap:8px}#sw{flex-basis:108px}}
+@media(prefers-reduced-motion:reduce){.pop .plate,.nudge .plate{animation:none}.body,.chev svg{transition:none}}
 </style></head>
 <body>
 <header><div><div class="top"><h1 id="title">Gym Log</h1><span id="count"></span></div><div class="tabs" id="tabs"></div></div></header>
@@ -133,12 +151,17 @@ const toV2=o=>{o=merge(o);if(!o||o.v!==1)return o;
   for(const d of Object.values(o.live)){delete d.shrug;for(const L of Object.values(d))L.sets=(L.sets||[]).map(x=>x||null)}
   o.v=2;return o};
 // Version 3: Arnold press joins the DB shoulder press row, overhead extension becomes Skull Crushers, leg press goes last.
-const upgrade=o=>{o=toV2(o);if(!o||o.v!==2)return o;const X=o.ex;
+const toV3=o=>{o=toV2(o);if(!o||o.v!==2)return o;const X=o.ex;
   if(X.ohe&&/overhead/i.test(X.ohe.n))X.ohe.n='Skull Crushers';
   for(const d of o.days){const row=i=>d.ex.find(r=>r.ids.includes(i)),a=row('dbsp'),p=row('press');
     if(a&&X.arn&&!a.ids.includes('arn')){const b=row('arn');if(b){const shown=b.ids[b.i];b.ids=b.ids.filter(i=>i!=='arn');b.i=Math.max(0,b.ids.indexOf(shown));if(!b.ids.length)d.ex=d.ex.filter(r=>r!==b)}a.ids.splice(a.ids.indexOf('dbsp')+1,0,'arn');a.i=a.ids.indexOf('dbsp')}
     if(p)d.ex=[...d.ex.filter(r=>r!==p),p]}
   o.v=3;return o};
+// Version 4: four sets everywhere, reps start at the top of the range, and the next weight is chosen by hand.
+const upgrade=o=>{o=toV3(o);if(!o||o.v!==3)return o;
+  for(const e of Object.values(o.ex))e.s=4;
+  for(const d of Object.values(o.live))for(const L of Object.values(d)){delete L.keep;L.reps={}}
+  o.v=4;return o};
 const seed=()=>{
   const ex={},E=(id,n,s,lo,hi,step,u='lb',w=null,timed=false)=>{ex[id]={n,s,lo,hi,step,u,w,timed}};
   E('bench','Bench press',4,6,10,2.5,'kg',35);E('dbsp','DB shoulder press',3,8,12,5,'lb',40);E('fly','Fly machine',3,10,15,5);
@@ -152,7 +175,7 @@ const seed=()=>{
   const D=(id,n,c,l)=>({id,n,c,ex:l.split(' ')});
   return upgrade({v:1,ex,days:[D('push','Push','push',ORDER.push),D('pull','Pull','pull',ORDER.pull),D('legs','Legs','legs',ORDER.legs)],next:0,live:{},log:[],bk:null});
 };
-const valid=o=>!!o&&o.v===3&&o.ex&&Array.isArray(o.days)&&o.days.length>0&&Array.isArray(o.log)&&o.live&&typeof o.live==='object'
+const valid=o=>!!o&&o.v===4&&o.ex&&Array.isArray(o.days)&&o.days.length>0&&Array.isArray(o.log)&&o.live&&typeof o.live==='object'
   &&Object.values(o.ex).every(e=>typeof e.n==='string'&&e.s>0&&e.s<21&&e.hi>=e.lo&&(e.w===null||typeof e.w==='number')&&typeof e.step==='number')
   &&o.days.every(d=>Array.isArray(d.ex)&&d.ex.every(r=>Array.isArray(r.ids)&&r.ids.length&&r.ids.every(i=>o.ex[i])&&r.ids[r.i]))&&o.log.every(l=>typeof l.t==='number'&&Array.isArray(l.ex)&&l.ex.every(x=>Array.isArray(x.sets)));
 
@@ -163,35 +186,42 @@ const save=()=>{if(frozen)return;try{localStorage.setItem(KEY,JSON.stringify(S))
 let cur=Math.min(S.next||0,S.days.length-1),view='today',fx=null;
 
 const day=()=>S.days[cur];
-const live=id=>{const d=S.live[day().id]??={};const L=d[id]??={sets:[],keep:false};L.reps??={};return L};
-const peek=id=>S.live[day().id]?.[id]||{sets:[],keep:false};
+const live=id=>{const d=S.live[day().id]??={};const L=d[id]??={sets:[]};L.reps??={};return L};
+const peek=id=>S.live[day().id]?.[id]||{sets:[]};
 const done=id=>peek(id).sets.slice(0,S.ex[id].s).filter(Boolean).length;
 const last=id=>{for(let i=S.log.length-1;i>=0;i--){const x=S.log[i].ex.find(x=>x.id===id);if(x)return{t:S.log[i].t,...x}}};
 const wt=(w,u)=>u==='bw'||w==null?'':w+' '+u;
 const target=e=>e.timed?e.s+' rounds':e.s+' × '+(e.lo===e.hi?e.lo:e.lo+'–'+e.hi);
-const pend=(id,i)=>peek(id).reps?.[i]??S.ex[id].lo;
+const pend=(id,i)=>peek(id).reps?.[i]??S.ex[id].hi;
 const ids=d=>d.ex.flatMap(r=>r.ids);
 const tally=()=>day().ex.reduce((a,r)=>{r.ids.forEach((id,i)=>{const n=done(id);a.dn+=n;a.tot+=i===r.i?S.ex[id].s:n});return a},{dn:0,tot:0});
-const hit=id=>{const e=S.ex[id],s=peek(id).sets.slice(0,e.s);return!e.timed&&s.length===e.s&&[...s].every(x=>x&&x.r>=e.hi&&x.w===e.w)};
-const goesUp=id=>{const e=S.ex[id];return hit(id)&&e.u!=='bw'&&e.w!=null&&e.step>0};
+const all=id=>done(id)===S.ex[id].s;
+const prev=id=>{const l=last(id),w=l&&l.sets[l.sets.length-1].w;return w==null?'':wt(w,l.u)};
 const sum=(x,timed)=>{if(timed)return x.sets.length+(x.sets.length===1?' round':' rounds');const ws=[...new Set(x.sets.map(s=>s.w))];
   return ws.length===1?(wt(ws[0],x.u)?wt(ws[0],x.u)+' × ':'')+x.sets.map(s=>s.r).join(', ')+(wt(ws[0],x.u)?'':' reps'):x.sets.map(s=>(wt(s.w,x.u)||'–')+' × '+s.r).join(', ')};
 
-const card=id=>{const e=S.ex[id],L=peek(id),l=last(id);
-  return`<section class="ex" data-id="${esc(id)}"><div class="hd"><div><h2>${esc(e.n)}</h2><p>${target(e)}</p></div><button class="edit" data-a="edit" aria-label="Edit ${esc(e.n)}">Edit</button></div>
-  ${e.u==='bw'?'<div style="height:12px"></div>':`<div class="step"><button class="pm" data-a="w" data-d="-1" aria-label="Decrease weight">−</button><button class="w num ${e.w==null?'none':''}" data-a="type" aria-label="Type weight">${e.w==null?'Set weight':`<span class="wv">${e.w}</span><small>${esc(e.u)}</small>`}</button><button class="pm" data-a="w" data-d="1" aria-label="Increase weight">+</button></div>`}
+const card=id=>{const e=S.ex[id],L=peek(id);
+  return`<section class="ex ${all(id)?'complete':''}" data-id="${esc(id)}"><div class="top2"><h2><button class="fold" data-a="fold">${esc(e.n)}<small>${esc([wt(e.w,e.u),target(e)].filter(Boolean).join(', '))}</small></button></h2><button class="edit" data-a="edit" aria-label="Edit ${esc(e.n)}">Edit</button>
+  <span class="pips" role="img" aria-label="${done(id)} of ${e.s} sets locked">${all(id)?'<b>✓</b>':Array.from({length:e.s},(_,i)=>`<i class="${L.sets[i]?'on':''}"></i>`).join('')}</span><button class="chev" data-a="fold" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="body"><div class="in">
+  ${e.u==='bw'?'<div style="height:12px"></div>':`<div class="step"><button class="pm" data-a="w" data-d="-1" aria-label="Decrease weight">−</button><button class="w num ${e.w==null?'none':''}" data-a="type" aria-label="Type weight">${e.w==null?'Set weight':`<span class="wv">${e.w}</span><small>${esc(e.u)}</small>`}</button><button class="pm" data-a="w" data-d="1" aria-label="Increase weight">+</button></div><p class="was">Previous weight: ${esc(prev(id))||'none yet'}<span>Current weight: <span class="cv">${esc(wt(e.w,e.u))||'not set'}</span></span></p>`}
   <div class="sets">${Array.from({length:e.s},(_,i)=>{const s=L.sets[i],n=e.timed?(s?'✓':i+1):s?s.r:pend(id,i),f=fx&&fx.id===id&&fx.i===i?fx.c:'';
-    return`<div class="cell"><button class="set ${s?'done':!e.timed&&n!==e.lo?'up':''} ${f}" data-a="set" data-i="${i}" aria-label="Set ${i+1}, ${e.timed?'':n+' reps, '}${s?'locked in':'not locked'}"><span class="plate num"><b>${n}</b></span></button>${s||e.timed?`<span class="under">${s?esc(wt(s.w,e.u))||'Locked':'Round '+(i+1)}</span>`:`<button class="under" data-a="less" data-i="${i}" aria-label="One rep fewer on set ${i+1}">−</button>`}</div>`}).join('')}</div>
-  ${goesUp(id)?`<div class="hit"><span>${L.keep?'Target hit. Staying at '+wt(e.w,e.u):'Target hit. Next time '+wt(rnd(e.w+e.step),e.u)}</span><button class="txt" data-a="keep">${L.keep?'Increase':'Keep '+e.w}</button></div>`:hit(id)?'<p class="hit">Target hit</p>':''}
-  ${l?`<p class="last">Last, ${date(l.t)}: ${esc(sum(l,e.timed))}</p>`:''}</section>`};
+    return`<div class="cell"><button class="set ${s?'done':!e.timed&&n!==e.hi?'up':''} ${f}" data-a="set" data-i="${i}" aria-label="Set ${i+1}, ${e.timed?'':n+' reps, '}${s?'locked in':'not locked'}"><span class="plate num"><b>${n}</b></span></button>${s||e.timed?`<span class="under">${s?esc(wt(s.w,e.u))||'Locked':'Round '+(i+1)}</span>`:`<button class="under" data-a="more" data-i="${i}" aria-label="One rep more on set ${i+1}">+</button>`}</div>`}).join('')}</div>
+  ${e.u!=='bw'&&(all(id)||L.next!=null)?`<div class="next"><b>Next weight?</b><button class="pm" data-a="nw" data-d="-1" aria-label="Decrease next weight">−</button><button class="nv num ${L.next!=null&&L.next!==e.w?'set2':''}" data-a="ntype" aria-label="Type next weight"><span class="nn">${L.next??e.w??'–'}</span> <small>${esc(e.u)}</small></button><button class="pm" data-a="nw" data-d="1" aria-label="Increase next weight">+</button></div>`:''}${all(id)?'<button class="big" data-a="shut">Done</button>':''}</div></div></section>`};
 const picker=r=>r.ids.length<2?'':`<div class="pick"><button data-a="turn" data-d="-1" aria-label="Previous exercise" ${r.i?'':'disabled'}>‹</button><span class="dots" role="img" aria-label="Exercise ${r.i+1} of ${r.ids.length}">${r.ids.map((_,i)=>`<i class="${i===r.i?'on':''}"></i>`).join('')}</span><button data-a="turn" data-d="1" aria-label="Next exercise" ${r.i<r.ids.length-1?'':'disabled'}>›</button></div>`;
-const slot=(r,n)=>`<div class="slot" data-n="${n}"><div class="track">${r.ids.map(card).join('')}</div>${picker(r)}</div>`;
+// Rows start collapsed. Open ones are remembered for the day, in case the phone closes the app mid-workout.
+const today=()=>new Date().toDateString();
+let opened=new Set();try{const o=JSON.parse(localStorage.getItem('gymlog.open'));if(o&&o.d===today()&&Array.isArray(o.k))opened=new Set(o.k)}catch{}
+const isOpen=r=>r.ids.some(i=>opened.has(day().id+':'+i));
+const setOpen=(r,on)=>{r.ids.forEach(i=>opened.delete(day().id+':'+i));if(on)opened.add(day().id+':'+r.ids[r.i]);try{localStorage.setItem('gymlog.open',JSON.stringify({d:today(),k:[...opened]}))}catch{}};
+const fold=(x,on)=>{setOpen(day().ex[+x.dataset.n],on);x.classList.toggle('open',on);x.querySelectorAll('.fold').forEach(b=>b.setAttribute('aria-expanded',on));
+  if(!on&&x.getBoundingClientRect().top<document.querySelector('header').offsetHeight)x.scrollIntoView({block:'start'})};
+const slot=(r,n)=>`<div class="slot ${isOpen(r)?'open':''}" data-n="${n}"><div class="track">${r.ids.map(card).join('')}</div>${picker(r)}</div>`;
 const place=()=>document.querySelectorAll('.slot').forEach(x=>{const t=x.firstElementChild,r=day().ex[+x.dataset.n];if(r)t.scrollLeft=r.i*t.clientWidth});
 const foot=()=>{const{dn,tot}=tally();$('count').textContent=`${dn} of ${tot} sets`;const f=$('foot');if(f)f.innerHTML=dn?`<button class="big" data-a="finish">Finish ${esc(day().n)}</button><button class="sec" data-a="clear">Clear sets</button>`:''};
 // redraws one exercise only, so a swipe row keeps its position
 const patch=id=>{save();const old=[...document.querySelectorAll('.ex')].find(x=>x.dataset.id===id);if(!old)return render();
   const a=document.activeElement,k=old.contains(a)&&a.matches(':focus-visible')?[a.dataset.a,a.dataset.d,a.dataset.i]:null;
-  old.outerHTML=card(id);fx=null;foot();
+  const x=old.closest('.slot');old.outerHTML=card(id);fx=null;foot();x.querySelectorAll('.fold').forEach(b=>b.setAttribute('aria-expanded',x.classList.contains('open')));
   if(k){const el=[...document.querySelectorAll('.ex')].find(x=>x.dataset.id===id);[...el.querySelectorAll('button')].find(b=>b.dataset.a===k[0]&&b.dataset.d===k[1]&&b.dataset.i===k[2])?.focus({preventScroll:true})}};
 
 function render(){
@@ -213,10 +243,10 @@ function render(){
   const prev=[...S.log].reverse().find(l=>l.day===d.id);
   const phone=/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone;
   $('main').innerHTML=warn+(phone?'<p class="warn">Before you enter anything: tap Share, then Add to Home Screen, and use the app from that icon. Data entered here in Safari does not carry over.</p>':'')
-    +(S.log.length?'':'<p class="warn">Tap a circle to add a rep. Hold it to lock in the set. Hold again to unlock.</p>')
     +`<p class="note">${cur===S.next?'Next up. ':''}${prev?'Last done '+date(prev.t)+'.':'Not logged yet.'}</p>`
     +d.ex.map(slot).join('')
     +`<button class="sec" data-a="add">Add exercise</button><div id="foot"></div>`;
+  document.querySelectorAll('.slot').forEach(x=>x.querySelectorAll('.fold').forEach(b=>b.setAttribute('aria-expanded',x.classList.contains('open'))));
   foot();place();
 }
 const go=()=>{save();render()};
@@ -229,18 +259,19 @@ const open=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal()};
 const ask=(t,p,yes,fn)=>{open(`<h2>${esc(t)}</h2><p>${esc(p)}</p><button class="big" id="yes">${esc(yes)}</button><button class="sec" data-a="close">Cancel</button>`);$('yes').onclick=()=>{dlg.close();fn()}};
 
 // one weight step; returns the new value
-const bump=(id,dir)=>{const e=S.ex[id],st=e.step||(e.u==='kg'?2.5:5);e.w=e.w==null?(dir>0?st:null):Math.max(0,rnd(e.w+dir*st));return e.w};
+const bump=(id,dir,next)=>{const e=S.ex[id],st=e.step||(e.u==='kg'?2.5:5),by=w=>w==null?(dir>0?st:null):Math.max(0,rnd(w+dir*st));if(next){const L=live(id);return L.next=by(L.next??e.w)}return e.w=by(e.w)};
 
 // Weight buttons: tap = one step, hold = repeat. During a hold only the number changes, so the pressed button is never replaced.
 let timer=0,held=false,heldId='';
 const stop=()=>{if(!timer)return;clearInterval(timer);clearTimeout(timer);timer=0;if(held)patch(heldId)};
-// Set circles: tap = one rep more, hold = lock or unlock.
+// Set circles: tap = one rep fewer, hold = lock or unlock.
 let lk=null;
 const unpress=()=>{if(!lk)return;clearTimeout(lk.t);lk.b.classList.remove('press');lk=null};
-const toggle=(id,i)=>{const L=live(id),e=S.ex[id],s=L.sets[i];if(s){L.reps[i]=s.r;L.sets[i]=null}else L.sets[i]={w:e.u==='bw'?null:e.w,r:e.timed?1:pend(id,i)};fx={id,i,c:'pop'};patch(id)};
+const toggle=(id,i)=>{const L=live(id),e=S.ex[id],s=L.sets[i];if(s){L.reps[i]=s.r;L.sets[i]=null}else L.sets[i]={w:e.u==='bw'?null:e.w,r:e.timed?1:pend(id,i)};fx={id,i,c:'pop'};patch(id);
+  if(!s&&e.u==='bw'&&all(id))setTimeout(()=>{const x=[...document.querySelectorAll('.ex')].find(x=>x.dataset.id===id)?.closest('.slot.open');if(x&&all(id))fold(x,false)},700)};
 document.addEventListener('pointerdown',ev=>{held=false;unpress();const b=ev.target.closest('.pm,.set');if(!b||ev.button)return;const box=b.closest('.ex'),id=box.dataset.id;
   if(b.matches('.set')){b.classList.add('press');lk={b,x:ev.clientX,y:ev.clientY,t:setTimeout(()=>{held=true;lk=null;toggle(id,+b.dataset.i)},450)};return}
-  const dir=+b.dataset.d;heldId=id;clearInterval(timer);timer=setTimeout(()=>{held=true;timer=setInterval(()=>{const v=bump(id,dir),t=box.querySelector('.wv');if(t&&v!=null)t.textContent=v},110)},450)});
+  const dir=+b.dataset.d,nx=b.dataset.a==='nw';heldId=id;clearInterval(timer);timer=setTimeout(()=>{held=true;timer=setInterval(()=>{const v=bump(id,dir,nx),t=box.querySelector(nx?'.nn':'.wv');if(t&&v!=null){t.textContent=v;if(!nx)box.querySelector('.cv').textContent=wt(v,S.ex[id].u)}},110)},450)});
 document.addEventListener('pointermove',ev=>{if(lk&&Math.hypot(ev.clientX-lk.x,ev.clientY-lk.y)>12)unpress()});
 for(const n of['pointerup','pointercancel'])document.addEventListener(n,()=>{stop();unpress()});
 addEventListener('blur',()=>{stop();unpress()});document.addEventListener('visibilitychange',()=>{stop();unpress();tick()});
@@ -262,19 +293,24 @@ function editSheet(id){const e=S.ex[id],on=S.days.filter(d=>ids(d).includes(id))
     if(to!==me&&(to||me.ids.length>1)){const at=D.ex.indexOf(me);drop(D,id);if(to){to.ids.push(id);to.i=to.ids.length-1}else D.ex.splice(at+1,0,{ids:[id],i:0})}
     dlg.close();go()}}
 const drop=(d,id)=>{const r=d.ex.find(r=>r.ids.includes(id));r.ids=r.ids.filter(x=>x!==id);r.i=Math.max(0,Math.min(r.i,r.ids.length-1));if(!r.ids.length)d.ex=d.ex.filter(x=>x!==r)};
-const fields=e=>`<label>Name<input id="fn" value="${esc(e.n)}" maxlength="60" autocomplete="off"></label><div class="two"><label>Sets<input id="fs" inputmode="numeric" value="${e.s}"></label><label>Unit<select id="fu">${[['kg','kg'],['lb','lb'],['bw','Bodyweight']].map(([v,t])=>`<option value="${v}" ${e.u===v?'selected':''}>${t}</option>`).join('')}</select></label><label>Lowest reps<input id="fl" inputmode="numeric" value="${e.lo}"></label><label>Target reps<input id="fh" inputmode="numeric" value="${e.hi}"></label></div><label>Weight change per tap<input id="ft" inputmode="decimal" value="${e.step||(e.u==='kg'?2.5:5)}"></label>`;
+const fields=e=>`<label>Name<input id="fn" value="${esc(e.n)}" maxlength="60" autocomplete="off"></label><div class="two"><label>Sets<input id="fs" inputmode="numeric" value="${e.s}"></label><label>Unit<select id="fu">${[['kg','kg'],['lb','lb'],['bw','Bodyweight']].map(([v,t])=>`<option value="${v}" ${e.u===v?'selected':''}>${t}</option>`).join('')}</select></label><label>Lowest reps<input id="fl" inputmode="numeric" value="${e.lo}"></label><label>Highest reps<input id="fh" inputmode="numeric" value="${e.hi}"></label></div><label>Weight change per tap<input id="ft" inputmode="decimal" value="${e.step||(e.u==='kg'?2.5:5)}"></label>`;
 function readForm(e){const n=$('fn').value.trim(),s=num($('fs').value),lo=num($('fl').value),hi=num($('fh').value),st=num($('ft').value),int=Number.isInteger,er=t=>{$('er').textContent=t;return false};
   if(!n)return er('Enter a name.');if(!int(s)||s<1||s>20)return er('Sets must be a whole number from 1 to 20.');
-  if(!int(lo)||!int(hi)||lo<1||hi<lo)return er('Target reps must be the same as or higher than lowest reps.');if(!(st>0))return er('Weight change must be more than 0.');
+  if(!int(lo)||!int(hi)||lo<1||hi<lo)return er('Highest reps must be the same as or above lowest reps.');if(!(st>0))return er('Weight change must be more than 0.');
   Object.assign(e,{n,s,lo,hi,step:st,u:$('fu').value});if(e.u==='bw')e.w=null;return true}
 
 function finish(){const d=day(),before=clone(S),up=[],rows=[];
   for(const id of ids(d)){const e=S.ex[id],sets=peek(id).sets.slice(0,e.s).filter(Boolean);if(!sets.length)continue;
-    rows.push({id,n:e.n,u:e.u,timed:e.timed,sets});if(goesUp(id)&&!peek(id).keep)up.push(id)}
+    rows.push({id,n:e.n,u:e.u,timed:e.timed,sets});const nx=peek(id).next;if(e.u!=='bw'&&nx!=null&&nx!==e.w)up.push([id,nx])}
   S.log.push({t:Date.now(),day:d.id,dn:d.n,ex:rows});
-  const txt=up.map(id=>{const e=S.ex[id],o=e.w;e.w=rnd(o+e.step);return`<li><span>${esc(e.n)}</span><span>${o} → ${esc(wt(e.w,e.u))}</span></li>`});
+  const txt=up.map(([id,nx])=>{const e=S.ex[id],o=e.w;e.w=nx;return`<li><span>${esc(e.n)}</span><span>${o==null?'':esc(o)+' → '}${esc(wt(nx,e.u))}</span></li>`});
+  // shared rows alternate: move on from the exercise just done, skipping any others done today; rows not done stay put
+  const did=new Set(rows.map(x=>x.id));
+  for(const r of d.ex){const n=r.ids.length,k=did.has(r.ids[r.i])?r.i:r.ids.findIndex(i=>did.has(i));if(n<2||k<0)continue;
+    r.i=(k+1)%n;for(let j=1;j<n;j++)if(!did.has(r.ids[(k+j)%n])){r.i=(k+j)%n;break}}
+  for(const i of ids(d))opened.delete(d.id+':'+i);
   delete S.live[d.id];S.next=cur=(cur+1)%S.days.length;go();scrollTo(0,0);
-  open(`<h2>${esc(d.n)} saved</h2>${up.length?`<p>Going up next time:</p><div class="log" style="border:0;padding:0"><ul>${txt.join('')}</ul></div>`:'<p>No weight increases this time.</p>'}<button class="big" data-a="close">Done</button><button class="sec" id="undo">Undo</button>`);
+  open(`<h2>${esc(d.n)} saved</h2>${up.length?`<p>Next weights:</p><div class="log" style="border:0;padding:0"><ul>${txt.join('')}</ul></div>`:'<p>Weights stay the same next time.</p>'}<button class="big" data-a="close">Done</button><button class="sec" id="undo">Undo</button>`);
   $('undo').onclick=()=>{S=before;cur=S.days.findIndex(x=>x.id===d.id);dlg.close();go()}}
 
 async function give(name,type,text){const f=new File([text],name,{type});
@@ -282,24 +318,27 @@ async function give(name,type,text){const f=new File([text],name,{type});
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return true}
 const stamp=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
 
+const ask4=(id,label,val,put)=>{const e=S.ex[id];open(`<form id="wf"><h2>${esc(e.n)}</h2><label>${label} (${esc(e.u)})<input id="wi" inputmode="decimal" autocomplete="off" value="${val??''}"></label><p class="err" id="er" role="alert"></p><button class="big">Save</button><button type="button" class="sec" data-a="close">Cancel</button></form>`);$('wi').focus();$('wi').select();
+  $('wf').onsubmit=v=>{v.preventDefault();const n=num($('wi').value);if(Number.isNaN(n)){$('er').textContent='Enter a number, such as 37.5.';return}put(n);dlg.close();patch(id)}};
 const act={
   view:b=>{view=b.dataset.v;render();scrollTo(0,0)},
   day:b=>{cur=+b.dataset.i;render();scrollTo(0,0)},
   w:(b,id)=>{bump(id,+b.dataset.d);patch(id)},
-  set:(b,id)=>{const i=+b.dataset.i,e=S.ex[id];if(peek(id).sets[i]||e.timed){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');return}live(id).reps[i]=Math.min(200,pend(id,i)+1);patch(id)},
-  less:(b,id)=>{const i=+b.dataset.i;live(id).reps[i]=Math.max(0,pend(id,i)-1);patch(id)},
+  set:(b,id)=>{const i=+b.dataset.i,e=S.ex[id];if(peek(id).sets[i]||e.timed){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');return}live(id).reps[i]=Math.max(0,pend(id,i)-1);patch(id)},
+  more:(b,id)=>{const i=+b.dataset.i;live(id).reps[i]=Math.min(200,pend(id,i)+1);patch(id)},
   turn:b=>{const x=b.closest('.slot'),t=x.firstElementChild,r=day().ex[+x.dataset.n],i=Math.max(0,Math.min(r.ids.length-1,r.i+ +b.dataset.d));t.scrollTo({left:i*t.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
+  fold:b=>{const x=b.closest('.slot');fold(x,!x.classList.contains('open'))},shut:b=>fold(b.closest('.slot'),false),
   sw:()=>setT(t0?0:Date.now()),
-  keep:(b,id)=>{const L=live(id);L.keep=!L.keep;patch(id)},
-  type:(b,id)=>{const e=S.ex[id];open(`<form id="wf"><h2>${esc(e.n)}</h2><label>Weight (${esc(e.u)})<input id="wi" inputmode="decimal" autocomplete="off" value="${e.w??''}"></label><p class="err" id="er" role="alert"></p><button class="big">Save</button><button type="button" class="sec" data-a="close">Cancel</button></form>`);$('wi').focus();$('wi').select();
-    $('wf').onsubmit=v=>{v.preventDefault();const n=num($('wi').value);if(Number.isNaN(n)){$('er').textContent='Enter a number, such as 37.5.';return}e.w=n;dlg.close();patch(id)}},
+  nw:(b,id)=>{bump(id,+b.dataset.d,1);patch(id)},
+  type:(b,id)=>ask4(id,'Weight',S.ex[id].w,n=>S.ex[id].w=n),
+  ntype:(b,id)=>ask4(id,'Next weight',peek(id).next??S.ex[id].w,n=>live(id).next=n),
   edit:(b,id)=>editSheet(id),close:()=>dlg.close(),
   mv:b=>{const l=day().ex,i=l.findIndex(r=>r.ids.includes(b.dataset.x)),j=i+ +b.dataset.d;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];go();dlg.close();document.querySelectorAll('.slot')[j]?.scrollIntoView({block:'center'})},
   rm:b=>{const d=day();drop(d,b.dataset.x);if(S.live[d.id])delete S.live[d.id][b.dataset.x];dlg.close();go()},
   add:()=>{const o=Object.entries(S.ex).filter(([i])=>!ids(day()).includes(i)).sort((a,b)=>a[1].n.localeCompare(b[1].n));
     open(`<h2>Add to ${esc(day().n)}</h2><label>Pick an exercise<select id="pick">${o.map(([i,e])=>`<option value="${esc(i)}">${esc(e.n)}</option>`).join('')}</select></label><button class="big" id="pa">Add</button><button class="sec" id="nw">Create a new one</button><button class="sec" data-a="close">Cancel</button>`);
     $('pa').onclick=()=>{const v=$('pick').value;if(v)day().ex.push({ids:[v],i:0});dlg.close();go()};
-    $('nw').onclick=()=>{const e={n:'',s:3,lo:8,hi:12,step:5,u:'lb',w:null,timed:false};open(`<form id="nf"><h2>New exercise</h2>${fields(e)}<p class="err" id="er" role="alert"></p><button class="big">Add</button><button type="button" class="sec" data-a="close">Cancel</button></form>`);
+    $('nw').onclick=()=>{const e={n:'',s:4,lo:8,hi:12,step:5,u:'lb',w:null,timed:false};open(`<form id="nf"><h2>New exercise</h2>${fields(e)}<p class="err" id="er" role="alert"></p><button class="big">Add</button><button type="button" class="sec" data-a="close">Cancel</button></form>`);
       $('nf').onsubmit=v=>{v.preventDefault();if(readForm(e)){const i=uid();S.ex[i]=e;day().ex.push({ids:[i],i:0});dlg.close();go()}}}},
   clear:()=>ask('Clear sets?','This resets every circle in '+day().n+'. Weights stay as they are.','Clear sets',()=>{delete S.live[day().id];go()}),
   finish:()=>{const{dn,tot}=tally(),m=tot-dn;m?ask('Finish now?',m+(m===1?' set is':' sets are')+' not locked in. Only locked sets are saved.','Finish',finish):finish()},

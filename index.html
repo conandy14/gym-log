@@ -37,8 +37,9 @@ main{padding:12px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-in
 .top2 h2{flex:1}
 .fold{display:block;width:100%;text-align:left;padding:10px 0;font-weight:700}
 .fold small{display:block;margin-top:2px;font:15px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;color:var(--mute)}
+.chev svg{transition:transform .25s}
 .chev{flex:none;display:grid;place-items:center;width:40px;height:52px;margin-right:-8px;color:#c9cdd2}
-.chev svg{transition:transform .25s}.open .chev svg{transform:rotate(180deg)}
+.open .chev svg{transform:rotate(180deg)}
 .pips{flex:none;display:flex;gap:5px}.pips i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #6b7179}.pips .on{background:#dfe2e5;box-shadow:none}
 .pips b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#17191b;color:#fff;font-size:17px;line-height:1}
 .edit{display:none}.open .edit{display:block}.open .pips{display:none}
@@ -80,6 +81,26 @@ h2{margin:0;font-size:24px;line-height:1.15;font-weight:700}
 .press .plate b{mix-blend-mode:difference;color:#fff}
 .done .plate{background:var(--steel);color:#121315;box-shadow:inset 0 0 0 5px #a9aeb4,inset 0 0 0 6.5px #6d737a,0 2px 6px #000c}
 .done.press .plate::before{background:#1c1e21}
+.set{position:relative}
+.done.pr .plate{box-shadow:inset 0 0 0 5px #d4a43a,inset 0 0 0 6.5px #8a6a1e,0 2px 6px #000c}
+.medal{position:absolute;top:-3px;right:-3px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffeab0,#d4a43a 60%,#946d1c);box-shadow:0 0 0 2.5px #17191b}
+.mini{display:inline-block;width:11px;height:11px;margin-left:6px;border-radius:50%;background:#d4a43a;vertical-align:0}
+.pr+.under{color:#e2b955}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 18px}
+.stat{background:var(--row);border-radius:14px;padding:12px;box-shadow:inset 0 1px 0 #ffffff1c}
+.stat b{display:block;font-size:30px;line-height:1.1;white-space:nowrap}
+.stat span{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.calw{display:flex;align-items:flex-end;gap:16px;margin:8px 4px 0}
+.cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,14px);grid-auto-columns:14px;gap:4px}
+.cal i{border-radius:3px;background:#2a2d31}
+.cal .on{background:#e6e8ea}.cal .f{background:none}
+.grp{margin:26px 4px 4px;font-size:20px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 96px 58px;align-items:center;gap:10px;width:100%;min-height:64px;padding:8px 4px;text-align:left;border-bottom:1px solid var(--line)}
+.prow b{display:block;font-weight:600}
+.prow small{display:block;color:var(--mute);font-size:14px}
+.pc{text-align:right;font-size:20px;font-weight:700;white-space:nowrap}.pc.dn{color:var(--mute)}.pc.nw{font:14px -apple-system,system-ui,sans-serif;color:var(--mute)}
+.chart{position:relative;height:210px;margin-top:8px}.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.xl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:4px 0 0 44px}
 .pop .plate{animation:pop .22s ease-out}
 @keyframes pop{0%{transform:scale(1.14)}100%{transform:scale(1)}}
 .nudge .plate{animation:nudge .25s}
@@ -117,7 +138,7 @@ input,select{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;
 <body>
 <header><div><div class="top"><h1 id="title">Gym Log</h1><span id="count"></span></div><div class="tabs" id="tabs"></div></div></header>
 <main id="main"></main>
-<nav><button data-a="view" data-v="today">Workout</button><button id="sw" class="num" data-a="sw" aria-label="Stopwatch">0:00</button><button data-a="view" data-v="log">History</button></nav>
+<nav><button data-a="view" data-v="today">Workout</button><button id="sw" class="num" data-a="sw" aria-label="Stopwatch">0:00</button><button data-a="view" data-v="log">Progress</button></nav>
 <dialog id="dlg"></dialog>
 <input type="file" id="file" accept=".json,application/json" hidden aria-label="Backup file">
 <script>
@@ -201,9 +222,9 @@ const valid=o=>!!o&&o.v===5&&o.ex&&Array.isArray(o.days)&&o.days.length>0&&Array
 
 let S,bad='',frozen=false;
 try{const raw=localStorage.getItem(KEY);S=raw?upgrade(JSON.parse(raw)):seed();if(!valid(S))throw 0}
-catch{S=seed();frozen=true;bad='Your saved data could not be read, so nothing new is being saved over it. Restore a backup from History.'}
-const save=()=>{if(frozen)return;try{localStorage.setItem(KEY,JSON.stringify(S));bad=''}catch{bad='This phone refused to save your data. Make a backup from History before closing.'}};
-let cur=Math.min(S.next||0,S.days.length-1),view='today',fx=null;
+catch{S=seed();frozen=true;bad='Your saved data could not be read, so nothing new is being saved over it. Restore a backup from Progress, then Log.'}
+const save=()=>{if(frozen)return;try{localStorage.setItem(KEY,JSON.stringify(S));bad=''}catch{bad='This phone refused to save your data. Make a backup from Progress, then Log, before closing.'}};
+let cur=Math.min(S.next||0,S.days.length-1),view='today',sub='prog',fx=null;
 
 const day=()=>S.days[cur];
 const live=id=>{const d=S.live[day().id]??={};const L=d[id]??={sets:[]};L.reps??={};return L};
@@ -220,12 +241,49 @@ const prev=id=>{const l=last(id),w=l&&l.sets[l.sets.length-1].w;return w==null?'
 const sum=(x,timed)=>{if(timed)return x.sets.length+(x.sets.length===1?' round':' rounds');const ws=[...new Set(x.sets.map(s=>s.w))];
   return ws.length===1?(wt(ws[0],x.u)?wt(ws[0],x.u)+' × ':'')+x.sets.map(s=>s.r).join(', ')+(wt(ws[0],x.u)?'':' reps'):x.sets.map(s=>(wt(s.w,x.u)||'–')+' × '+s.r).join(', ')};
 
+const LB=2.20462,fmt=n=>Math.round(n).toLocaleString();
+const e1=(w,r)=>w==null||!(w>0)||!(r>0)?null:r===1?w:w*(1+r/30);
+// Personal best: heavier than ever, or more reps than ever at that weight or heavier. A first session sets the starting point.
+const isPR=(id,i)=>{const e=S.ex[id],sets=peek(id).sets,x=sets[i];if(e.timed||!x)return false;const prior=[];
+  for(const l of S.log)for(const y of l.ex)if(y.id===id&&y.u===e.u)prior.push(...y.sets);if(!prior.length)return false;
+  const ref=[...prior,...sets.slice(0,i).filter(Boolean)],w=x.w??0;
+  return w>Math.max(...ref.map(y=>y.w??0))||x.r>Math.max(0,...ref.filter(y=>(y.w??0)>=w).map(y=>y.r))};
+const vol=rs=>rs.reduce((n,x)=>x.u==='bw'||x.timed?n:n+x.sets.reduce((m,y)=>m+(y.w||0)*y.r*(x.u==='kg'?LB:1),0),0);
+// one point per session: estimated one-rep max, or best reps for bodyweight, or rounds for planks
+const series=id=>{const e=S.ex[id],out=[];for(const l of S.log){const x=l.ex.find(x=>x.id===id);if(!x||x.u!==e.u||!x.sets.length)continue;
+  let best=null,v=-1;for(const y of x.sets){const k=x.timed?x.sets.length:x.u==='bw'?y.r:e1(y.w,y.r);if(k!=null&&k>v){v=k;best=y}}
+  if(best)out.push({t:l.t,v,s:best,pr:x.sets.some(y=>y.pr)})}return out};
+const setTxt=(e,y)=>e.timed?'':e.u==='bw'?y.r+' reps':wt(y.w,e.u)+' × '+y.r;
+const what=e=>e.timed?'Rounds per session':e.u==='bw'?'Best set, reps':'Estimated one-rep max, '+e.u;
+const spark=p=>{if(p.length<2)return'<span></span>';const W=96,H=32,lo=Math.min(...p.map(q=>q.v)),hi=Math.max(...p.map(q=>q.v)),X=i=>3+i*(W-6)/(p.length-1),Y=v=>hi===lo?H/2:H-3-(v-lo)*(H-6)/(hi-lo);
+  return`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${p.map((q,i)=>X(i).toFixed(1)+','+Y(q.v).toFixed(1)).join(' ')}" fill="none" stroke="#c9cdd2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(p.length-1)}" cy="${Y(p[p.length-1].v)}" r="3.5" fill="#fff"/></svg>`};
+function progress(){const now=new Date(),m0=new Date(now.getFullYear(),now.getMonth(),1).getTime(),m1=new Date(now.getFullYear(),now.getMonth()-1,1).getTime();
+  const inM=S.log.filter(l=>l.t>=m0),lastM=S.log.filter(l=>l.t>=m1&&l.t<m0&&new Date(l.t).getDate()<=now.getDate()),prs=inM.reduce((n,l)=>n+l.ex.reduce((k,x)=>k+x.sets.filter(y=>y.pr).length,0),0);
+  const v=inM.reduce((n,l)=>n+vol(l.ex),0),pv=lastM.reduce((n,l)=>n+vol(l.ex),0);
+  const days=new Set(S.log.map(l=>new Date(l.t).toDateString())),t=new Date(now.getFullYear(),now.getMonth(),now.getDate()),st=new Date(t);st.setDate(t.getDate()-((t.getDay()+6)%7)-49);
+  let cal='',n8=0;for(let i=0;i<56;i++){const d=new Date(st);d.setDate(st.getDate()+i);const on=days.has(d.toDateString());if(on)n8++;cal+=`<i class="${d>t?'f':on?'on':''}"></i>`}
+  const seen=new Set(),grp=[...S.days.map(d=>[d.n,ids(d)]),['Other',Object.keys(S.ex)]];
+  const list=grp.map(([n,l])=>{const rows=l.filter(i=>!seen.has(i)&&seen.add(i)).map(id=>{const e=S.ex[id],p=series(id);if(!p.length)return'';const a=p[0].v,b=p[p.length-1].v,c=Math.round((b/a-1)*100);
+    return`<button class="prow" data-a="chart" data-x="${esc(id)}"><span><b>${esc(e.n)}</b><small>${esc(setTxt(e,p[p.length-1].s)||p[p.length-1].v+' rounds')}</small></span>${spark(p)}<span class="pc num ${p.length<2?'nw':c<0?'dn':''}">${p.length<2?'First':(c>0?'+':c<0?'−':'')+Math.abs(c)+'%'}</span></button>`}).join('');
+    return rows?`<h2 class="grp">${esc(n)}</h2>`+rows:''}).join('');
+  return`<div class="stats"><div class="stat"><b class="num">${inM.length}</b><span>Workouts this month</span></div><div class="stat"><b class="num">${prs}</b><span>Personal bests this month</span></div><div class="stat"><b class="num">${fmt(v)}</b><span>lb this month${pv>0?', '+(v>=pv?'+':'−')+Math.abs(Math.round((v/pv-1)*100))+'% vs '+new Date(m1).toLocaleDateString(undefined,{month:'short'}):''}</span></div></div>
+  <h2 class="grp" style="margin-top:0">Last 8 weeks</h2><div class="calw"><div class="cal" role="img" aria-label="${n8} training days in the last 8 weeks">${cal}</div><p class="note" style="margin:0">${n8} training ${n8===1?'day':'days'}</p></div>
+  ${list||'<p class="note" style="margin-top:20px">Finish a workout to start your charts.</p>'}`}
+function chart(id){const e=S.ex[id],p=series(id),f=v=>e.timed||e.u==='bw'?Math.round(v):Math.round(v*10)/10;
+  open(`<h2>${esc(e.n)}</h2><p class="note" style="margin:0">${what(e)}</p><div class="chart" id="ch"></div><div class="xl"><span>${date(p[0].t)}</span><span>${p.length>1?date(p[p.length-1].t):''}</span></div>
+  ${p.some(q=>q.pr)?'<p class="note" style="margin:10px 0 0">Gold points include a personal best.</p>':''}
+  <div class="log" style="border:0;padding:6px 0 0"><ul>${p.slice().reverse().map(q=>`<li><span>${date(q.t,1)}${q.pr?'<i class="mini"></i>':''}</span><span>${esc(setTxt(e,q.s))}${e.timed?q.v+' rounds':e.u==='bw'?'':', est. '+f(q.v)}</span></li>`).join('')}</ul></div><button class="big" data-a="close">Close</button>`);
+  const c=$('ch'),W=c.clientWidth,H=c.clientHeight,L=44,T=12,B=12,R=10;let lo=Math.min(...p.map(q=>q.v)),hi=Math.max(...p.map(q=>q.v));if(hi-lo<1){lo-=1;hi+=1}
+  const pad=(hi-lo)*.12;lo-=pad;hi+=pad;const X=i=>p.length<2?L+(W-L-R)/2:L+i*(W-L-R)/(p.length-1),Y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
+  const ticks=[hi-pad,(hi+lo)/2,lo+pad];
+  c.innerHTML=`<svg aria-hidden="true">${ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#34373c"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end" fill="#a6abb2" font-size="13">${f(v)}</text>`).join('')}
+  <polyline points="${p.map((q,i)=>X(i)+','+Y(q.v)).join(' ')}" fill="none" stroke="#f2f3f4" stroke-width="2.5" stroke-linejoin="round"/>${p.map((q,i)=>`<circle cx="${X(i)}" cy="${Y(q.v)}" r="${q.pr?5.5:4}" fill="${q.pr?'#d4a43a':'#f2f3f4'}"/>`).join('')}</svg>`}
 const card=id=>{const e=S.ex[id],L=peek(id);
   return`<section class="ex ${all(id)?'complete':''}" data-id="${esc(id)}"><div class="top2"><h2><button class="fold" data-a="fold">${esc(e.n)}<small>${esc([wt(e.w,e.u),target(e)].filter(Boolean).join(', '))}</small></button></h2><button class="edit" data-a="edit" aria-label="Edit ${esc(e.n)}">Edit</button>
   <span class="pips" role="img" aria-label="${done(id)} of ${e.s} sets locked">${all(id)?'<b>✓</b>':Array.from({length:e.s},(_,i)=>`<i class="${L.sets[i]?'on':''}"></i>`).join('')}</span><button class="chev" data-a="fold" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="body"><div class="in">
   ${e.u==='bw'?'<div style="height:12px"></div>':`<div class="step"><button class="pm" data-a="w" data-d="-1" aria-label="Decrease weight">−</button><button class="w num ${e.w==null?'none':''}" data-a="type" aria-label="Type weight">${e.w==null?'Set weight':`<span class="wv">${e.w}</span><small>${esc(e.u)}</small>`}</button><button class="pm" data-a="w" data-d="1" aria-label="Increase weight">+</button></div><p class="was">Previous weight: ${esc(prev(id))||'none yet'}<span>Current weight: <span class="cv">${esc(wt(e.w,e.u))||'not set'}</span></span></p>`}
   <div class="sets">${Array.from({length:e.s},(_,i)=>{const s=L.sets[i],n=e.timed?(s?'✓':i+1):s?s.r:pend(id,i),f=fx&&fx.id===id&&fx.i===i?fx.c:'';
-    return`<div class="cell"><button class="set ${s?'done':!e.timed&&n!==e.hi?'up':''} ${f}" data-a="set" data-i="${i}" aria-label="Set ${i+1}, ${e.timed?'':n+' reps, '}${s?'locked in':'not locked'}"><span class="plate num"><b>${n}</b></span></button>${s||e.timed?`<span class="under">${s?esc(wt(s.w,e.u))||'Locked':'Round '+(i+1)}</span>`:`<button class="under" data-a="more" data-i="${i}" aria-label="One rep more on set ${i+1}">+</button>`}</div>`}).join('')}</div>
+    return`<div class="cell"><button class="set ${s?'done':!e.timed&&n!==e.hi?'up':''} ${s&&isPR(id,i)?'pr':''} ${f}" data-a="set" data-i="${i}" aria-label="Set ${i+1}, ${e.timed?'':n+' reps, '}${s?'locked in':'not locked'}${s&&isPR(id,i)?', personal best':''}"><span class="plate num"><b>${n}</b></span>${s&&isPR(id,i)?'<i class="medal"></i>':''}</button>${s||e.timed?`<span class="under">${s?esc(wt(s.w,e.u))||'Locked':'Round '+(i+1)}</span>`:`<button class="under" data-a="more" data-i="${i}" aria-label="One rep more on set ${i+1}">+</button>`}</div>`}).join('')}</div>
   ${e.u!=='bw'&&(all(id)||L.next!=null)?`<div class="next"><b>Next weight?</b><button class="pm" data-a="nw" data-d="-1" aria-label="Decrease next weight">−</button><button class="nv num ${L.next!=null&&L.next!==e.w?'set2':''}" data-a="ntype" aria-label="Type next weight"><span class="nn">${L.next??e.w??'–'}</span> <small>${esc(e.u)}</small></button><button class="pm" data-a="nw" data-d="1" aria-label="Increase next weight">+</button></div>`:''}${all(id)?'<button class="big" data-a="shut">Done</button>':''}</div></div></section>`};
 const picker=r=>r.ids.length<2?'':`<div class="pick"><button data-a="turn" data-d="-1" aria-label="Previous exercise" ${r.i?'':'disabled'}>‹</button><span class="dots" role="img" aria-label="Exercise ${r.i+1} of ${r.ids.length}">${r.ids.map((_,i)=>`<i class="${i===r.i?'on':''}"></i>`).join('')}</span><button data-a="turn" data-d="1" aria-label="Next exercise" ${r.i<r.ids.length-1?'':'disabled'}>›</button></div>`;
 // Rows start collapsed. Open ones are remembered for the day, in case the phone closes the app mid-workout.
@@ -247,12 +305,12 @@ const patch=id=>{save();const old=[...document.querySelectorAll('.ex')].find(x=>
 function render(){
   const d=day();
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
-  $('tabs').hidden=view!=='today';$('tabs').style.display=view==='today'?'':'none';
-  document.querySelector('header').style.paddingBottom=view==='today'?'0':'12px';
   const warn=bad?`<p class="warn" role="alert">${esc(bad)}</p>`:'';
   if(view==='log'){
-    $('title').textContent='History';$('count').textContent=S.log.length+(S.log.length===1?' workout':' workouts');
-    $('main').innerHTML=warn+(S.log.length?S.log.map((l,i)=>`<section class="log"><div class="hd"><div><h2>${esc(l.dn)}</h2><p>${date(l.t,1)}</p></div><button class="edit" data-a="del" data-i="${i}">Delete</button></div><ul>${l.ex.map(x=>`<li><span>${esc(x.n)}</span><span>${esc(sum(x,x.timed))}</span></li>`).join('')}</ul></section>`).reverse().slice(0,60).join(''):'<p class="note">Finished workouts appear here.</p>')
+    $('title').textContent='Progress';$('count').textContent=S.log.length+(S.log.length===1?' workout':' workouts');
+    $('tabs').style.setProperty('--n',2);$('tabs').innerHTML=[['prog','Charts'],['log','Log']].map(([k,t])=>`<button data-a="sub" data-s="${k}" aria-pressed="${sub===k}">${t}</button>`).join('');
+    if(sub==='prog'){$('main').innerHTML=warn+progress();return}
+    $('main').innerHTML=warn+(S.log.length?S.log.map((l,i)=>`<section class="log"><div class="hd"><div><h2>${esc(l.dn)}</h2><p>${date(l.t,1)}</p></div><button class="edit" data-a="del" data-i="${i}">Delete</button></div><ul>${l.ex.map(x=>`<li><span>${esc(x.n)}${x.sets.some(y=>y.pr)?'<i class="mini"></i>':''}</span><span>${esc(sum(x,x.timed))}</span></li>`).join('')}</ul></section>`).reverse().slice(0,60).join(''):'<p class="note">Finished workouts appear here.</p>')
       +(S.log.length>60?`<p class="note">Showing the latest 60. The spreadsheet export has all ${S.log.length}.</p>`:'')
       +`<h2 style="margin-top:26px">Backup</h2><p class="note">Your data is stored only on this phone. Deleting the app deletes it. ${S.bk?'Last backup: '+date(S.bk,1)+'.':'No backup yet.'}</p>
       <button class="big" data-a="backup">Save a backup</button><button class="sec" data-a="csv">Export to spreadsheet (CSV)</button><button class="sec" data-a="restore">Restore from a backup</button>`;
@@ -320,8 +378,10 @@ function readForm(e){const n=$('fn').value.trim(),s=num($('fs').value),lo=num($(
   Object.assign(e,{n,s,lo,hi,step:st,u:$('fu').value});if(e.u==='bw')e.w=null;return true}
 
 function finish(){const d=day(),before=clone(S),up=[],rows=[];
-  for(const id of ids(d)){const e=S.ex[id],sets=peek(id).sets.slice(0,e.s).filter(Boolean);if(!sets.length)continue;
+  for(const id of ids(d)){const e=S.ex[id],sets=peek(id).sets.slice(0,e.s).map((y,i)=>y&&(isPR(id,i)?{...y,pr:true}:y)).filter(Boolean);if(!sets.length)continue;
     rows.push({id,n:e.n,u:e.u,timed:e.timed,sets});const nx=peek(id).next;if(e.u!=='bw'&&nx!=null&&nx!==e.w)up.push([id,nx])}
+  const pl=[...S.log].reverse().find(l=>l.day===d.id),v=vol(rows),pv=pl?vol(pl.ex):0;
+  const prl=rows.flatMap(x=>x.sets.filter(y=>y.pr).map(y=>`<li><span>${esc(x.n)}<i class="mini"></i></span><span>${esc(setTxt(x,y))}</span></li>`));
   S.log.push({t:Date.now(),day:d.id,dn:d.n,ex:rows});
   const txt=up.map(([id,nx])=>{const e=S.ex[id],o=e.w;e.w=nx;return`<li><span>${esc(e.n)}</span><span>${o==null?'':esc(o)+' → '}${esc(wt(nx,e.u))}</span></li>`});
   // shared rows alternate: move on from the exercise just done, skipping any others done today; rows not done stay put
@@ -330,7 +390,7 @@ function finish(){const d=day(),before=clone(S),up=[],rows=[];
     r.i=(k+1)%n;for(let j=1;j<n;j++)if(!did.has(r.ids[(k+j)%n])){r.i=(k+j)%n;break}}
   for(const i of ids(d))opened.delete(d.id+':'+i);
   delete S.live[d.id];S.next=cur=(cur+1)%S.days.length;go();scrollTo(0,0);
-  open(`<h2>${esc(d.n)} saved</h2>${up.length?`<p>Next weights:</p><div class="log" style="border:0;padding:0"><ul>${txt.join('')}</ul></div>`:'<p>Weights stay the same next time.</p>'}<button class="big" data-a="close">Done</button><button class="sec" id="undo">Undo</button>`);
+  open(`<h2>${esc(d.n)} saved</h2>${v?`<p>${fmt(v)} lb lifted${pv>0?', '+(v>=pv?'up ':'down ')+Math.abs(Math.round((v/pv-1)*100))+'% on last time':''}.</p>`:''}${prl.length?`<p>Personal bests:</p><div class="log" style="border:0;padding:0"><ul>${prl.join('')}</ul></div>`:''}${up.length?`<p>Next weights:</p><div class="log" style="border:0;padding:0"><ul>${txt.join('')}</ul></div>`:'<p>Weights stay the same next time.</p>'}<button class="big" data-a="close">Done</button><button class="sec" id="undo">Undo</button>`);
   $('undo').onclick=()=>{S=before;cur=S.days.findIndex(x=>x.id===d.id);dlg.close();go()}}
 
 async function give(name,type,text){const f=new File([text],name,{type});
@@ -348,6 +408,7 @@ const act={
   more:(b,id)=>{const i=+b.dataset.i;live(id).reps[i]=Math.min(200,pend(id,i)+1);patch(id)},
   turn:b=>{const x=b.closest('.slot'),t=x.firstElementChild,r=day().ex[+x.dataset.n],i=Math.max(0,Math.min(r.ids.length-1,r.i+ +b.dataset.d));t.scrollTo({left:i*t.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
   fold:b=>{const x=b.closest('.slot');fold(x,!x.classList.contains('open'))},shut:b=>fold(b.closest('.slot'),false),
+  sub:b=>{sub=b.dataset.s;render();scrollTo(0,0)},chart:b=>chart(b.dataset.x),
   sw:()=>setT(t0?0:Date.now()),
   nw:(b,id)=>{bump(id,+b.dataset.d,1);patch(id)},
   type:(b,id)=>ask4(id,'Weight',S.ex[id].w,n=>S.ex[id].w=n),

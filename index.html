@@ -184,7 +184,7 @@ const toV4=o=>{o=toV3(o);if(!o||o.v!==3)return o;
   for(const d of Object.values(o.live))for(const L of Object.values(d)){delete L.keep;L.reps={}}
   o.v=4;return o};
 // Version 5: one lat pulldown, machine high row added, skull crushers removed, leg press off leg day, back extensions paired with Romanian deadlift, standard names.
-const upgrade=o=>{o=toV4(o);if(!o||o.v!==4)return o;const X=o.ex;
+const toV5=o=>{o=toV4(o);if(!o||o.v!==4)return o;const X=o.ex;
   const fix=(d,f)=>{const seen=new Set();for(const w of d.ex){const now=w.ids[w.i];w.ids=w.ids.map(f).filter(i=>i&&!seen.has(i)&&seen.add(i));w.i=Math.max(0,w.ids.indexOf(f(now)))}d.ex=d.ex.filter(w=>w.ids.length)};
   const row=(d,i)=>d.ex.find(w=>w.ids.includes(i));
   const join=(d,base,i)=>{const a=row(d,base);if(!a||a.ids.includes(i))return;const b=row(d,i);if(b){const now=b.ids[b.i];b.ids=b.ids.filter(x=>x!==i);b.i=Math.max(0,b.ids.indexOf(now));if(!b.ids.length)d.ex=d.ex.filter(w=>w!==b)}
@@ -203,6 +203,25 @@ const upgrade=o=>{o=toV4(o);if(!o||o.v!==4)return o;const X=o.ex;
   // one-time fresh start: drop the test workouts logged before 10 Dec 2026, 09:22 Vancouver time, and any half-done sets
   o.log=o.log.filter(l=>l.t>=1796923320000);o.live={};if(!o.log.length){o.next=0;for(const d of o.days)for(const w of d.ex)w.i=0}
   o.v=5;return o};
+// Version 6: five core exercises added to the end of Pull and Push.
+const toV6=o=>{o=toV5(o);if(!o||o.v!==5)return o;const X=o.ex;
+  const add=(day,id,n,sets,lo,hi,u)=>{if(!X[id])X[id]={n,s:sets,lo,hi,step:u==='bw'?0:5,u,w:null,timed:false};const d=o.days.find(d=>d.id===day);if(d&&!d.ex.some(w=>w.ids.includes(id)))d.ex.push({ids:[id],i:0})};
+  add('pull','ccr','Cable crunch',3,8,12,'lb');add('pull','hlr','Hanging leg raise',2,8,15,'bw');add('pull','chop','Cable woodchop (each side)',2,10,12,'lb');
+  add('push','dsu','Weighted decline sit-up',3,8,12,'lb');add('push','sbend','Dumbbell side bend (each side)',3,10,15,'lb');
+  o.v=6;return o};
+// Version 7: crunches and planks come off Push (their history stays), and the five new core exercises get 3 sets.
+const toV7=o=>{o=toV6(o);if(!o||o.v!==6)return o;const X=o.ex,gone=['revc','plank','crm'];
+  for(const d of o.days){for(const w of d.ex){const now=w.ids[w.i];w.ids=w.ids.filter(i=>!gone.includes(i));w.i=Math.max(0,w.ids.indexOf(now))}d.ex=d.ex.filter(w=>w.ids.length)}
+  for(const d of Object.values(o.live))gone.forEach(i=>delete d[i]);
+  for(const i of['ccr','hlr','chop','dsu','sbend'])if(X[i])X[i].s=3;
+  o.v=7;return o};
+// Version 8: crunch machine takes cable crunch's place on Pull, with 3 sets. Cable crunch history stays.
+const upgrade=o=>{o=toV7(o);if(!o||o.v!==7)return o;const X=o.ex;
+  if(X.crm){X.crm.s=3;for(const d of o.days){const has=d.ex.some(w=>w.ids.includes('crm'));
+    for(const w of d.ex){const k=w.ids.indexOf('ccr');if(k<0)continue;if(has)w.ids.splice(k,1);else w.ids[k]='crm';w.i=Math.min(w.i,Math.max(0,w.ids.length-1))}
+    d.ex=d.ex.filter(w=>w.ids.length)}}
+  for(const d of Object.values(o.live))delete d.ccr;
+  o.v=8;return o};
 const seed=()=>{
   const ex={},E=(id,n,s,lo,hi,step,u='lb',w=null,timed=false)=>{ex[id]={n,s,lo,hi,step,u,w,timed}};
   E('bench','Bench press',4,6,10,2.5,'kg',35);E('dbsp','DB shoulder press',3,8,12,5,'lb',40);E('fly','Fly machine',3,10,15,5);
@@ -216,7 +235,7 @@ const seed=()=>{
   const D=(id,n,c,l)=>({id,n,c,ex:l.split(' ')});
   return upgrade({v:1,ex,days:[D('push','Push','push',ORDER.push),D('pull','Pull','pull',ORDER.pull),D('legs','Legs','legs',ORDER.legs)],next:0,live:{},log:[],bk:null});
 };
-const valid=o=>!!o&&o.v===5&&o.ex&&Array.isArray(o.days)&&o.days.length>0&&Array.isArray(o.log)&&o.live&&typeof o.live==='object'
+const valid=o=>!!o&&o.v===8&&o.ex&&Array.isArray(o.days)&&o.days.length>0&&Array.isArray(o.log)&&o.live&&typeof o.live==='object'
   &&Object.values(o.ex).every(e=>typeof e.n==='string'&&e.s>0&&e.s<21&&e.hi>=e.lo&&(e.w===null||typeof e.w==='number')&&typeof e.step==='number')
   &&o.days.every(d=>Array.isArray(d.ex)&&d.ex.every(r=>Array.isArray(r.ids)&&r.ids.length&&r.ids.every(i=>o.ex[i])&&r.ids[r.i]))&&o.log.every(l=>typeof l.t==='number'&&Array.isArray(l.ex)&&l.ex.every(x=>Array.isArray(x.sets)));
 
